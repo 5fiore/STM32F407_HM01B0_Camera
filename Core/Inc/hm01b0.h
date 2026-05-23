@@ -24,8 +24,38 @@ struct HM01B0_HandlerTypeDef{
 
 };
 
-#define I2C_REQUEST_WRITE	0x00
-#define I2C_REQUEST_READ	0x01
+#define I2C_REQUEST_WRITE			0x00
+#define I2C_REQUEST_READ			0x01
+
+#define I2C_TIMEOUT_SB				5		//Si parla di ms. Infatti, useremo il SysTick per implementare il timeout
+#define I2C_TIMEOUT_ADDR			5
+#define I2C_TIMEOUT_TXE				5
+#define I2C_TIMEOUT_BTF				5
+#define I2C_TIMEOUT_RXNE			5
+#define I2C_TIMEOUT_BUSY			5
+
+#define I2C_ERROR_TIMEOUT_SB		-1
+#define I2C_ERROR_TIMEOUT_ADDR		-2
+#define I2C_ERROR_TIMEOUT_TXE		-3
+#define I2C_ERROR_TIMEOUT_BTF		-4
+#define I2C_ERROR_TIMEOUT_RXNE		-5
+#define I2C_ERROR_TIMEOUT_BUSY		-6
+
+
+//Insieme di istruzioni per gestire le trasmissioni I2C
+#define I2C_MANAGE_TIMEOUT(I2C_ISTANCE, I2C_TIMEOUT, I2C_ERROR_TIMEOUT, start_time)	\
+do { \
+	if((HAL_GetTick() - start_time) > (I2C_TIMEOUT)) { \
+		LL_I2C_GenerateStopCondition(I2C_ISTANCE); \
+		return (I2C_ERROR_TIMEOUT); \
+	} \
+} while(0)
+/*I caratteri "\" di continuazione di riga servono per dire al compilatore di trattare tutto come se fosse scritto su unica riga.
+ * In questo modo non darà errore.
+ *
+ * Il costrutto "do con while" garantisce che la macro si comporti come una singola istruzione in qualsiasi contesto venga inserita
+ */
+
 
 
 void HM01B0_Write_Reg(struct HM01B0_HandlerTypeDef* camera, uint16_t reg, uint8_t value);

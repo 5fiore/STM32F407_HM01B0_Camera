@@ -9,6 +9,8 @@ Release/
 *.map
 *.o
 *.d
+*.launch
+
 
 # Ignora i file temporanei dell'IDE
 .metadata/
