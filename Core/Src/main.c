@@ -23,7 +23,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "hm01b0.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -44,6 +44,9 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
+uint8_t variabile = 0;
+struct HM01B0_HandlerTypeDef type_def_camera;
+
 
 /* USER CODE END PV */
 
@@ -90,7 +93,10 @@ int main(void)
   MX_I2C1_Init();
   /* USER CODE BEGIN 2 */
 
-  /* USER CODE END 2 */
+  type_def_camera.I2C = I2C1;
+  type_def_camera.camera_address = 0x24;
+  HM01B0_Read_Reg(&type_def_camera, (uint16_t) 0x3401, &variabile, 1);
+	/* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
