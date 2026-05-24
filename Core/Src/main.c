@@ -95,7 +95,12 @@ int main(void)
 
   type_def_camera.I2C = I2C1;
   type_def_camera.camera_address = 0x24;
-  HM01B0_Read_Reg(&type_def_camera, (uint16_t) 0x3401, &variabile, 1);
+  HM01B0_Read_Reg(&type_def_camera, (uint16_t) 0x3401, &variabile);
+
+  HM01B0_Write_Reg(&type_def_camera, (uint16_t) 0x3401, (uint8_t) 0x67);
+
+  HM01B0_Read_Reg(&type_def_camera, (uint16_t) 0x3401, &variabile);
+
 	/* USER CODE END 2 */
 
   /* Infinite loop */
