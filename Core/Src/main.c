@@ -101,6 +101,13 @@ int main(void)
 
   HM01B0_Read_Reg(&type_def_camera, (uint16_t) 0x3401, &variabile);
 
+
+
+
+  int result;
+
+  result = HM01B0_Write_RegsList(&type_def_camera, hm01b0_324x324, 78);
+
 	/* USER CODE END 2 */
 
   /* Infinite loop */

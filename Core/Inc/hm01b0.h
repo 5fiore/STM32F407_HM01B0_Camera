@@ -60,6 +60,15 @@ do { \
 
 int HM01B0_Write_Reg(struct HM01B0_HandlerTypeDef* camera, uint16_t reg, uint8_t value);
 int HM01B0_Read_Reg(struct HM01B0_HandlerTypeDef* camera, uint16_t reg, uint8_t* data_received);
+int HM01B0_Write_RegsList(struct HM01B0_HandlerTypeDef* camera, struct sensor_reg* reg_list, int list_dim);
+
+
+
+
+
+extern const struct sensor_reg hm01b0_324x324[];
+
+
 
 
 #endif /* INC_HM01B0_H_ */
