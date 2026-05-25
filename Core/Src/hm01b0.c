@@ -331,7 +331,7 @@ int HM01B0_Write_RegsList(struct HM01B0_HandlerTypeDef* camera, struct sensor_re
 
 		err = HM01B0_Write_Reg(camera, reg_list[i].reg, reg_list[i].val);
 
-		if( err != 0 ) return i;
+		if( err != 0 ) return (i + 1);
 
 		reg_list++;
 	}

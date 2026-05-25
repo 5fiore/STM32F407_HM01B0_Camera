@@ -44,7 +44,6 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-uint8_t variabile = 0;
 struct HM01B0_HandlerTypeDef type_def_camera;
 
 
@@ -95,18 +94,22 @@ int main(void)
 
   type_def_camera.I2C = I2C1;
   type_def_camera.camera_address = 0x24;
-  HM01B0_Read_Reg(&type_def_camera, (uint16_t) 0x3401, &variabile);
 
-  HM01B0_Write_Reg(&type_def_camera, (uint16_t) 0x3401, (uint8_t) 0x67);
+  uint8_t contenuto_3400;
+  uint8_t contenuto_3401;
+  uint8_t contenuto_0100;
 
-  HM01B0_Read_Reg(&type_def_camera, (uint16_t) 0x3401, &variabile);
+  int res_lett_3400 = HM01B0_Read_Reg(&type_def_camera, (uint16_t) 0x3400, &contenuto_3400);
+
+  int res_lett_3401 = HM01B0_Read_Reg(&type_def_camera, (uint16_t) 0x3401, &contenuto_3401);
 
 
+  //int res_scrit_list = HM01B0_Write_RegsList(&type_def_camera, hm01b0_324x324, 82);
+
+  int res_scrit_0100 = HM01B0_Write_Reg(&type_def_camera, (uint16_t) 0x0100, (uint16_t) 0x01);
 
 
-  int result;
-
-  result = HM01B0_Write_RegsList(&type_def_camera, hm01b0_324x324, 78);
+  int res_lett_0100 = HM01B0_Read_Reg(&type_def_camera, (uint16_t) 0x0100, &contenuto_0100);
 
 	/* USER CODE END 2 */
 
