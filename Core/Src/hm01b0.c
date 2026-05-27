@@ -6,6 +6,9 @@
  */
 #include "hm01b0.h"
 
+
+extern volatile int counter;
+
 const struct sensor_reg hm01b0_324x324[] = {
     {0x0103, 0x0},
     {0x0100,0x00},
@@ -88,7 +91,7 @@ const struct sensor_reg hm01b0_324x324[] = {
     //{0x0383,0x03},
     //{0x0387,0x03},
     //{0x1012,0x03},
-    {0x0100,0x01}
+    {0x0100,0x01},
 };
 
 
@@ -329,8 +332,8 @@ int HM01B0_Write_RegsList(struct HM01B0_HandlerTypeDef* camera, struct sensor_re
 
 	for(int i = 0; i < list_dim; i++){
 
-		err = HM01B0_Write_Reg(camera, reg_list[i].reg, reg_list[i].val);
-
+		err = HM01B0_Write_Reg(camera, (uint16_t) reg_list[i].reg, (uint8_t) reg_list[i].val);
+		counter++;
 		if( err != 0 ) return (i + 1);
 
 		reg_list++;
@@ -339,4 +342,54 @@ int HM01B0_Write_RegsList(struct HM01B0_HandlerTypeDef* camera, struct sensor_re
 	return 0;
 }
 
+/*
+ * Per settare un determinato bit di un registro.
+ * - bit_number: intero da 0 a 7 che indica il bit da settare
+ */
+int HM01B0_SetBit(struct HM01B0_HandlerTypeDef* camera, uint16_t reg, int bit_number){
+	int result = 0;
+	uint8_t data = 0;
 
+	result = HM01B0_Read_Reg(camera, reg, &data);
+
+	if(result != 0) return result;
+
+	data = data | (uint8_t)( 1 << (bit_number) );	//Prendiamo il dato letto dal registro e ci facciamo l'OR Bit-Wise in base al bit che vogliamo settare
+
+	result = HM01B0_Write_Reg(camera, (uint16_t) reg, (uint8_t) data);
+
+	return result;
+}
+
+/*
+int HM01B0_ResetBit(struct HM01B0_HandlerTypeDef* camera, int bit_number){
+
+	return 0;
+}
+
+int HM01B0_EnableCam(struct HM01B0_HandlerTypeDef* camera){
+	int res_scrit_0100 = HM01B0_Write_Reg(&type_def_camera, (uint16_t) 0x0100, (uint8_t) 0x01);
+
+	  uint8_t contenuto_0100;
+	  int res_lett_0100 = HM01B0_Read_Reg(&type_def_camera, (uint16_t) 0x0100, &contenuto_0100);
+
+
+	  /*
+	   * Arrivati fino a qui, si attiva lo Stream di pixel ma la camera di default pensa di trasmettere con interfaccia ad 8-bit.
+	   * Perciò la frequenza di uscita dei bit non è quella dell'oscillatore sul PCB (MCLK) ma viene scalata.
+	   * Dobbiamo attivare la trasmissione seriale
+	   */
+/*
+	  uint8_t contenuto_3059;
+	  HM01B0_Read_Reg(&type_def_camera, (uint16_t) 0x3059, &contenuto_3059);
+
+	  uint8_t new_contenuto_3059;
+	  new_contenuto_3059 = contenuto_3059 | (1 << 5);	//Settiamo il bit 5 (serial en)
+
+	  new_contenuto_3059 = new_contenuto_3059 & ~(1 << 6);	//Resettiamo il bit 6 (4-bit enable)
+
+	  HM01B0_Write_Reg(&type_def_camera, (uint16_t) 0x3059, (uint8_t) new_contenuto_3059);
+
+	return 0;
+}
+*/

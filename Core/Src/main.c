@@ -45,7 +45,7 @@
 
 /* USER CODE BEGIN PV */
 struct HM01B0_HandlerTypeDef type_def_camera;
-
+volatile int counter = 0;
 
 /* USER CODE END PV */
 
@@ -105,29 +105,27 @@ int main(void)
   int res_lett_3401 = HM01B0_Read_Reg(&type_def_camera, (uint16_t) 0x3401, &contenuto_3401);
 
 
-  //int res_scrit_list = HM01B0_Write_RegsList(&type_def_camera, hm01b0_324x324, 82);
-
-  int res_scrit_0100 = HM01B0_Write_Reg(&type_def_camera, (uint16_t) 0x0100, (uint8_t) 0x01);
+  //int res_scrit_list = HM01B0_Write_RegsList(&type_def_camera, hm01b0_324x324, 83);
 
   uint8_t contenuto_0100;
+
   int res_lett_0100 = HM01B0_Read_Reg(&type_def_camera, (uint16_t) 0x0100, &contenuto_0100);
 
 
-  /*
-   * Arrivati fino a qui, si attiva lo Stream di pixel ma la camera di default pensa di trasmettere con interfaccia ad 8-bit.
-   * Perciò la frequenza di uscita dei bit non è quella dell'oscillatore sul PCB (MCLK) ma viene scalata.
-   * Dobbiamo attivare la trasmissione seriale
-   */
+  int res_set_bit_0100 = HM01B0_SetBit(&type_def_camera, (uint16_t) 0x0100, 0);
+
+  res_lett_0100 = HM01B0_Read_Reg(&type_def_camera, (uint16_t) 0x0100, &contenuto_0100);
+
 
   uint8_t contenuto_3059;
-  HM01B0_Read_Reg(&type_def_camera, (uint16_t) 0x3059, &contenuto_3059);
 
-  uint8_t new_contenuto_3059;
-  new_contenuto_3059 = contenuto_3059 | (1 << 5);	//Settiamo il bit 5 (serial en)
+  int res_lett_3059 = HM01B0_Read_Reg(&type_def_camera, (uint16_t) 0x3059, &contenuto_3059);
 
-  new_contenuto_3059 = new_contenuto_3059 & ~(1 << 6);	//Resettiamo il bit 6 (4-bit enable)
 
-  HM01B0_Write_Reg(&type_def_camera, (uint16_t) 0x3059, (uint8_t) new_contenuto_3059);
+  int res_set_bit_3059 = HM01B0_SetBit(&type_def_camera, (uint16_t) 0x3059, 5);
+
+  res_lett_3059 = HM01B0_Read_Reg(&type_def_camera, (uint16_t) 0x3059, &contenuto_3059);
+
 	/* USER CODE END 2 */
 
   /* Infinite loop */
