@@ -126,6 +126,12 @@ int main(void)
 
   res_lett_3059 = HM01B0_Read_Reg(&type_def_camera, (uint16_t) 0x3059, &contenuto_3059);
 
+
+  int res_reset_bit_3059 = HM01B0_ResetBit(&type_def_camera, (uint16_t) 0x3059, 5);
+
+  res_lett_3059 = HM01B0_Read_Reg(&type_def_camera, (uint16_t) 0x3059, &contenuto_3059);
+
+
 	/* USER CODE END 2 */
 
   /* Infinite loop */

@@ -362,11 +362,26 @@ int HM01B0_SetBit(struct HM01B0_HandlerTypeDef* camera, uint16_t reg, int bit_nu
 }
 
 /*
-int HM01B0_ResetBit(struct HM01B0_HandlerTypeDef* camera, int bit_number){
+ * Per resettare un determinato bit di un registro.
+ * - bit_number: intero da 0 a 7 che indica il bit da resettare
+ */
+int HM01B0_ResetBit(struct HM01B0_HandlerTypeDef* camera, uint16_t reg, int bit_number){
+	int result = 0;
+	uint8_t data = 0;
 
-	return 0;
+	result = HM01B0_Read_Reg(camera, reg, &data);
+
+	if(result != 0) return result;
+
+	data = data & ~(uint8_t)( 1 << (bit_number) );	//Prendiamo il dato letto dal registro e ci facciamo l'OR Bit-Wise in base al bit che vogliamo settare
+
+	result = HM01B0_Write_Reg(camera, (uint16_t) reg, (uint8_t) data);
+
+	return result;
 }
 
+
+/*
 int HM01B0_EnableCam(struct HM01B0_HandlerTypeDef* camera){
 	int res_scrit_0100 = HM01B0_Write_Reg(&type_def_camera, (uint16_t) 0x0100, (uint8_t) 0x01);
 
