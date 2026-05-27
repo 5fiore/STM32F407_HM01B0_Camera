@@ -45,7 +45,6 @@
 
 /* USER CODE BEGIN PV */
 struct HM01B0_HandlerTypeDef type_def_camera;
-volatile int counter = 0;
 
 /* USER CODE END PV */
 
@@ -98,39 +97,12 @@ int main(void)
 
 
 
-  uint8_t contenuto_3400;
-  int res_lett_3400 = HM01B0_Read_Reg(&type_def_camera, (uint16_t) 0x3400, &contenuto_3400);
 
-  uint8_t contenuto_3401;
-  int res_lett_3401 = HM01B0_Read_Reg(&type_def_camera, (uint16_t) 0x3401, &contenuto_3401);
-
-
-  //int res_scrit_list = HM01B0_Write_RegsList(&type_def_camera, hm01b0_324x324, 83);
+  int res_scrit_list = HM01B0_Write_RegsList(&type_def_camera, hm01b0_324x324, 79);
 
   uint8_t contenuto_0100;
 
   int res_lett_0100 = HM01B0_Read_Reg(&type_def_camera, (uint16_t) 0x0100, &contenuto_0100);
-
-
-  int res_set_bit_0100 = HM01B0_SetBit(&type_def_camera, (uint16_t) 0x0100, 0);
-
-  res_lett_0100 = HM01B0_Read_Reg(&type_def_camera, (uint16_t) 0x0100, &contenuto_0100);
-
-
-  uint8_t contenuto_3059;
-
-  int res_lett_3059 = HM01B0_Read_Reg(&type_def_camera, (uint16_t) 0x3059, &contenuto_3059);
-
-
-  int res_set_bit_3059 = HM01B0_SetBit(&type_def_camera, (uint16_t) 0x3059, 5);
-
-  res_lett_3059 = HM01B0_Read_Reg(&type_def_camera, (uint16_t) 0x3059, &contenuto_3059);
-
-
-  int res_reset_bit_3059 = HM01B0_ResetBit(&type_def_camera, (uint16_t) 0x3059, 5);
-
-  res_lett_3059 = HM01B0_Read_Reg(&type_def_camera, (uint16_t) 0x3059, &contenuto_3059);
-
 
 	/* USER CODE END 2 */
 

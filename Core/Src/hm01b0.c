@@ -7,7 +7,6 @@
 #include "hm01b0.h"
 
 
-extern volatile int counter;
 
 const struct sensor_reg hm01b0_324x324[] = {
     {0x0103, 0x0},
@@ -326,17 +325,16 @@ int HM01B0_Write_Reg(struct HM01B0_HandlerTypeDef* camera, uint16_t reg, uint8_t
  * Ritorna 0 se non ci sono stati errori. Altrimenti ritorna l'indice del registro in cui si è verificato l'errore.
  * - reg_list = puntatore ad un array di sensor_reg
  */
-int HM01B0_Write_RegsList(struct HM01B0_HandlerTypeDef* camera, struct sensor_reg* reg_list, int list_dim){
+int HM01B0_Write_RegsList(struct HM01B0_HandlerTypeDef* camera, const struct sensor_reg* reg_list, int list_dim){
 
 	int err = 0;
 
 	for(int i = 0; i < list_dim; i++){
 
 		err = HM01B0_Write_Reg(camera, (uint16_t) reg_list[i].reg, (uint8_t) reg_list[i].val);
-		counter++;
+
 		if( err != 0 ) return (i + 1);
 
-		reg_list++;
 	}
 
 	return 0;
