@@ -57,13 +57,17 @@ do { \
  */
 
 
+#define REG_MODE_SELECT 		((uint16_t)(0x0100))
+#define REG_BIT_CONTROL			((uint16_t)(0x3059))
+
+
 
 int HM01B0_Write_Reg(struct HM01B0_HandlerTypeDef* camera, uint16_t reg, uint8_t value);
 int HM01B0_Read_Reg(struct HM01B0_HandlerTypeDef* camera, uint16_t reg, uint8_t* data_received);
 int HM01B0_Write_RegsList(struct HM01B0_HandlerTypeDef* camera, const struct sensor_reg* reg_list, int list_dim);
-int HM01B0_EnableCam(struct HM01B0_HandlerTypeDef* camera);
 int HM01B0_SetBit(struct HM01B0_HandlerTypeDef* camera, uint16_t reg, int bit_number);
 int HM01B0_ResetBit(struct HM01B0_HandlerTypeDef* camera, uint16_t reg, int bit_number);
+int HM01B0_EnableCam(struct HM01B0_HandlerTypeDef* camera);
 
 
 

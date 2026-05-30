@@ -95,16 +95,17 @@ int main(void)
   type_def_camera.camera_address = 0x24;
 
 
-
-
-
-  int res_scrit_list = HM01B0_Write_RegsList(&type_def_camera, hm01b0_324x324, 79);
+  int res_enable_cam = HM01B0_EnableCam(&type_def_camera);
 
   uint8_t contenuto_0100;
 
-  int res_lett_0100 = HM01B0_Read_Reg(&type_def_camera, (uint16_t) 0x0100, &contenuto_0100);
+  int res_lett_0100 = HM01B0_Read_Reg(&type_def_camera, REG_MODE_SELECT, &contenuto_0100);
 
-	/* USER CODE END 2 */
+  uint8_t contenuto_3059;
+
+  int res_lett_3059 = HM01B0_Read_Reg(&type_def_camera, REG_BIT_CONTROL, &contenuto_3059);
+
+  /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */

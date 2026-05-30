@@ -345,18 +345,18 @@ int HM01B0_Write_RegsList(struct HM01B0_HandlerTypeDef* camera, const struct sen
  * - bit_number: intero da 0 a 7 che indica il bit da settare
  */
 int HM01B0_SetBit(struct HM01B0_HandlerTypeDef* camera, uint16_t reg, int bit_number){
-	int result = 0;
+	int err = 0;
 	uint8_t data = 0;
 
-	result = HM01B0_Read_Reg(camera, reg, &data);
+	err = HM01B0_Read_Reg(camera, reg, &data);
 
-	if(result != 0) return result;
+	if(err != 0) return err;
 
 	data = data | (uint8_t)( 1 << (bit_number) );	//Prendiamo il dato letto dal registro e ci facciamo l'OR Bit-Wise in base al bit che vogliamo settare
 
-	result = HM01B0_Write_Reg(camera, (uint16_t) reg, (uint8_t) data);
+	err = HM01B0_Write_Reg(camera, (uint16_t) reg, (uint8_t) data);
 
-	return result;
+	return err;
 }
 
 /*
@@ -364,45 +364,47 @@ int HM01B0_SetBit(struct HM01B0_HandlerTypeDef* camera, uint16_t reg, int bit_nu
  * - bit_number: intero da 0 a 7 che indica il bit da resettare
  */
 int HM01B0_ResetBit(struct HM01B0_HandlerTypeDef* camera, uint16_t reg, int bit_number){
-	int result = 0;
+	int err = 0;
 	uint8_t data = 0;
 
-	result = HM01B0_Read_Reg(camera, reg, &data);
+	err = HM01B0_Read_Reg(camera, reg, &data);
 
-	if(result != 0) return result;
+	if(err != 0) return err;
 
 	data = data & ~(uint8_t)( 1 << (bit_number) );	//Prendiamo il dato letto dal registro e ci facciamo l'OR Bit-Wise in base al bit che vogliamo settare
 
-	result = HM01B0_Write_Reg(camera, (uint16_t) reg, (uint8_t) data);
+	err = HM01B0_Write_Reg(camera, (uint16_t) reg, (uint8_t) data);
 
-	return result;
+	return err;
 }
 
 
 /*
+ * Accendiamo la camera in modalità Streaming_1 e con un interfaccia 1-bit
+ */
 int HM01B0_EnableCam(struct HM01B0_HandlerTypeDef* camera){
-	int res_scrit_0100 = HM01B0_Write_Reg(&type_def_camera, (uint16_t) 0x0100, (uint8_t) 0x01);
+	int err = 0;
 
-	  uint8_t contenuto_0100;
-	  int res_lett_0100 = HM01B0_Read_Reg(&type_def_camera, (uint16_t) 0x0100, &contenuto_0100);
+	//Abilitiamo lo Streaming, settando il bit 0 del registro MODE_SELECT
+	err = HM01B0_SetBit(camera, REG_MODE_SELECT, 0);
+
+	if( err != 0 ) return err;
+
+	/*
+	 * Arrivati fino a qui, si attiva lo Stream di pixel ma la camera di default pensa di trasmettere con interfaccia ad 8-bit.
+	 * Perciò la frequenza di uscita dei bit non è quella dell'oscillatore sul PCB (MCLK) ma viene scalata.
+	 * Dobbiamo quindi attivare la trasmissione seriale
+	 */
+
+	//Attiviamo la trasmissione seriale, settando il bit 5 del registro BIT_CONTROL
+	err = HM01B0_SetBit(camera, REG_BIT_CONTROL, 5);
+
+	if( err != 0 ) return err;
+
+	//Disattiviamo l'interfaccia di trasmissione a 4-bit, resettando il bit 6 del registro BIT_CONTROL
+	err = HM01B0_ResetBit(camera, REG_BIT_CONTROL, 6);
 
 
-	  /*
-	   * Arrivati fino a qui, si attiva lo Stream di pixel ma la camera di default pensa di trasmettere con interfaccia ad 8-bit.
-	   * Perciò la frequenza di uscita dei bit non è quella dell'oscillatore sul PCB (MCLK) ma viene scalata.
-	   * Dobbiamo attivare la trasmissione seriale
-	   */
-/*
-	  uint8_t contenuto_3059;
-	  HM01B0_Read_Reg(&type_def_camera, (uint16_t) 0x3059, &contenuto_3059);
-
-	  uint8_t new_contenuto_3059;
-	  new_contenuto_3059 = contenuto_3059 | (1 << 5);	//Settiamo il bit 5 (serial en)
-
-	  new_contenuto_3059 = new_contenuto_3059 & ~(1 << 6);	//Resettiamo il bit 6 (4-bit enable)
-
-	  HM01B0_Write_Reg(&type_def_camera, (uint16_t) 0x3059, (uint8_t) new_contenuto_3059);
-
-	return 0;
+	return err;
 }
-*/
+
