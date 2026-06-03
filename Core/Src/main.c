@@ -19,6 +19,7 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "i2c.h"
+#include "tim.h"
 #include "gpio.h"
 
 /* Private includes ----------------------------------------------------------*/
@@ -89,10 +90,12 @@ int main(void)
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
   MX_I2C1_Init();
+  MX_TIM2_Init();
   /* USER CODE BEGIN 2 */
-
+  LL_EXTI_DisableIT_0_31(LL_EXTI_LINE_1);
   type_def_camera.I2C = I2C1;
   type_def_camera.camera_address = 0x24;
+
 
 
   int res_enable_cam = HM01B0_EnableCam(&type_def_camera);
@@ -105,6 +108,9 @@ int main(void)
 
   int res_lett_3059 = HM01B0_Read_Reg(&type_def_camera, REG_BIT_CONTROL, &contenuto_3059);
 
+  LL_TIM_EnableCounter(TIM2);
+  LL_EXTI_ClearFlag_0_31(LL_EXTI_LINE_1);
+  LL_EXTI_EnableIT_0_31(LL_EXTI_LINE_1);
   /* USER CODE END 2 */
 
   /* Infinite loop */
