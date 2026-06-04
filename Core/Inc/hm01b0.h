@@ -64,6 +64,7 @@ do { \
 #define REG_LINE_LENGTH_PCK_H		((uint16_t)(0x0342))
 #define REG_LINE_LENGTH_PCK_L 		((uint16_t)(0x0343))
 #define REG_OSC_CLK_DIV 			((uint16_t)(0x3060))
+#define REG_TEST_PATTERN_MODE		((uint16_t)(0x0601))
 
 
 
@@ -73,6 +74,7 @@ int HM01B0_Write_RegsList(struct HM01B0_HandlerTypeDef* camera, const struct sen
 int HM01B0_SetBit(struct HM01B0_HandlerTypeDef* camera, uint16_t reg, int bit_number);
 int HM01B0_ResetBit(struct HM01B0_HandlerTypeDef* camera, uint16_t reg, int bit_number);
 int HM01B0_EnableCam(struct HM01B0_HandlerTypeDef* camera);
+int HM01B0_EnableTestPatternMode(struct HM01B0_HandlerTypeDef* camera);
 
 
 

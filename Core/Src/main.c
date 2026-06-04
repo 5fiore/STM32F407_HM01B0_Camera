@@ -97,6 +97,8 @@ int main(void)
   type_def_camera.camera_address = 0x24;
 
 
+  int res_test_pattern = HM01B0_EnableTestPatternMode(&type_def_camera);
+
 
   int res_enable_cam = HM01B0_EnableCam(&type_def_camera);
 

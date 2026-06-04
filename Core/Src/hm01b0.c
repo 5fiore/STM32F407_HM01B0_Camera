@@ -407,23 +407,40 @@ int HM01B0_EnableCam(struct HM01B0_HandlerTypeDef* camera){
 
 	//Attiviamo la trasmissione seriale, settando il bit 5 del registro BIT_CONTROL
 	err = HM01B0_SetBit(camera, REG_BIT_CONTROL, 5);
-
 	if( err != 0 ) return err;
 
 	//Disattiviamo l'interfaccia di trasmissione a 4-bit, resettando il bit 6 del registro BIT_CONTROL
 	err = HM01B0_ResetBit(camera, REG_BIT_CONTROL, 6);
+	if( err != 0 ) return err;
 
 
+	//Attiviamo il Gated Clock
+	err = HM01B0_SetBit(camera, REG_OSC_CLK_DIV, 5);
+	if( err != 0 ) return err;
 
 
 	//Abilitiamo lo Streaming, settando il bit 0 del registro MODE_SELECT
 	err = HM01B0_SetBit(camera, REG_MODE_SELECT, 0);
 
-	if( err != 0 ) return err;
-
-
 
 
 	return err;
+}
+
+
+
+
+int HM01B0_EnableTestPatternMode(struct HM01B0_HandlerTypeDef* camera){
+	int err = 0;
+
+	//Attiviamo la modalità Test Pattern
+	err = HM01B0_SetBit(camera, REG_TEST_PATTERN_MODE, 0);
+	if( err != 0 ) return err;
+
+	//Configuriamo la modaità "Walking 1"
+	err = HM01B0_SetBit(camera, REG_TEST_PATTERN_MODE, 1);
+
+	return err;
+
 }
 
