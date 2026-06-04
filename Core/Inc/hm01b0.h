@@ -57,8 +57,13 @@ do { \
  */
 
 
-#define REG_MODE_SELECT 		((uint16_t)(0x0100))
-#define REG_BIT_CONTROL			((uint16_t)(0x3059))
+#define REG_MODE_SELECT 			((uint16_t)(0x0100))
+#define REG_BIT_CONTROL				((uint16_t)(0x3059))
+#define REG_FRAME_LENGTH_LINES_H 	((uint16_t)(0x0340))
+#define REG_FRAME_LENGTH_LINES_L 	((uint16_t)(0x0341))
+#define REG_LINE_LENGTH_PCK_H		((uint16_t)(0x0342))
+#define REG_LINE_LENGTH_PCK_L 		((uint16_t)(0x0343))
+#define REG_OSC_CLK_DIV 			((uint16_t)(0x3060))
 
 
 

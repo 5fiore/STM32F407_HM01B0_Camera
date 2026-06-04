@@ -214,7 +214,7 @@ void EXTI1_IRQHandler(void)
     current_time_us = TIM2->CNT;
 
     if( (current_time_us - tick[1]) > 5000){
-    	tick[0] = current_time_us - tick[1];
+     	tick[0] = current_time_us - tick[1];
 
 		tick[1] = current_time_us;
 

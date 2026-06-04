@@ -385,16 +385,25 @@ int HM01B0_ResetBit(struct HM01B0_HandlerTypeDef* camera, uint16_t reg, int bit_
 int HM01B0_EnableCam(struct HM01B0_HandlerTypeDef* camera){
 	int err = 0;
 
-	//Abilitiamo lo Streaming, settando il bit 0 del registro MODE_SELECT
-	err = HM01B0_SetBit(camera, REG_MODE_SELECT, 0);
+	/*
+	 * La camera di default pensa di trasmettere con interfaccia ad 8-bit.
+	 * Perciò la frequenza di uscita dei bit non è quella dell'oscillatore sul PCB (MCLK) ma viene scalata.
+	 * Dobbiamo quindi attivare la trasmissione seriale. Per farlo occorre configurare la frequenza di lavoro
+	 * di Sensor Core e di Sensor Register come specifica il datasheet, e attivare la trasmissione seriale.
+	 */
 
+
+	//Configuriamo il Clock Divider del sistema della camera a /8, settando [1:0] del registro OSC_CLK_DIV a '00'
+	err = HM01B0_ResetBit(camera, REG_OSC_CLK_DIV, 0);
 	if( err != 0 ) return err;
 
-	/*
-	 * Arrivati fino a qui, si attiva lo Stream di pixel ma la camera di default pensa di trasmettere con interfaccia ad 8-bit.
-	 * Perciò la frequenza di uscita dei bit non è quella dell'oscillatore sul PCB (MCLK) ma viene scalata.
-	 * Dobbiamo quindi attivare la trasmissione seriale
-	 */
+	err = HM01B0_ResetBit(camera, REG_OSC_CLK_DIV, 1);
+	if( err != 0 ) return err;
+
+	//Il Clock Divider dei registri è già settato correttamente di default.
+
+
+
 
 	//Attiviamo la trasmissione seriale, settando il bit 5 del registro BIT_CONTROL
 	err = HM01B0_SetBit(camera, REG_BIT_CONTROL, 5);
@@ -403,6 +412,16 @@ int HM01B0_EnableCam(struct HM01B0_HandlerTypeDef* camera){
 
 	//Disattiviamo l'interfaccia di trasmissione a 4-bit, resettando il bit 6 del registro BIT_CONTROL
 	err = HM01B0_ResetBit(camera, REG_BIT_CONTROL, 6);
+
+
+
+
+	//Abilitiamo lo Streaming, settando il bit 0 del registro MODE_SELECT
+	err = HM01B0_SetBit(camera, REG_MODE_SELECT, 0);
+
+	if( err != 0 ) return err;
+
+
 
 
 	return err;

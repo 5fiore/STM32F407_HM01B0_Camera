@@ -108,6 +108,15 @@ int main(void)
 
   int res_lett_3059 = HM01B0_Read_Reg(&type_def_camera, REG_BIT_CONTROL, &contenuto_3059);
 
+
+  uint8_t contenuto_3060;
+
+  int res_lett_3060 = HM01B0_Read_Reg(&type_def_camera, REG_OSC_CLK_DIV, &contenuto_3060);
+
+
+
+
+
   LL_TIM_EnableCounter(TIM2);
   LL_EXTI_ClearFlag_0_31(LL_EXTI_LINE_1);
   LL_EXTI_EnableIT_0_31(LL_EXTI_LINE_1);
