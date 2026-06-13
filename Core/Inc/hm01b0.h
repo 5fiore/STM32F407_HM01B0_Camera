@@ -78,6 +78,8 @@ int HM01B0_EnableTestPatternMode(struct HM01B0_HandlerTypeDef* camera);
 
 
 
+#define THRESHOLD_TIMER_VSYNC 5000
+#define THRESHOLD_TIMER_HREF 30
 
 extern const struct sensor_reg hm01b0_324x324[];
 

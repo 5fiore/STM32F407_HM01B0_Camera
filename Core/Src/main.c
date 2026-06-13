@@ -97,22 +97,23 @@ int main(void)
   type_def_camera.camera_address = 0x24;
 
 
-  int res_test_pattern = HM01B0_EnableTestPatternMode(&type_def_camera);
+  HM01B0_EnableTestPatternMode(&type_def_camera);
+  uint8_t contenuto_0601; 	//REG_TEST_PATTERN_MODE
+  int res_lett_0601 = HM01B0_Read_Reg(&type_def_camera, REG_TEST_PATTERN_MODE, &contenuto_0601);
 
 
   int res_enable_cam = HM01B0_EnableCam(&type_def_camera);
 
-  uint8_t contenuto_0100;
 
+  uint8_t contenuto_0100;	//REG_MODE_SELECT
   int res_lett_0100 = HM01B0_Read_Reg(&type_def_camera, REG_MODE_SELECT, &contenuto_0100);
 
-  uint8_t contenuto_3059;
 
+  uint8_t contenuto_3059;	//REG_BIT_CONTROL
   int res_lett_3059 = HM01B0_Read_Reg(&type_def_camera, REG_BIT_CONTROL, &contenuto_3059);
 
 
-  uint8_t contenuto_3060;
-
+  uint8_t contenuto_3060;	//REG_OSC_CLK_DIV
   int res_lett_3060 = HM01B0_Read_Reg(&type_def_camera, REG_OSC_CLK_DIV, &contenuto_3060);
 
 

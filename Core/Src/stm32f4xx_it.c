@@ -22,6 +22,7 @@
 #include "stm32f4xx_it.h"
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "hm01b0.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -41,8 +42,11 @@
 
 /* Private variables ---------------------------------------------------------*/
 /* USER CODE BEGIN PV */
-volatile uint32_t tick[] = {0, 0};
-uint32_t current_time_us = 0;
+volatile uint32_t tick_VSYNC[] = {0, 0};
+volatile uint32_t tick_HREF[] = {0, 0};
+volatile uint32_t current_time_us = 0;
+volatile uint32_t counter_rows_per_frame = 0;
+volatile uint32_t freezed_counter_rows_per_frame = 0;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -213,11 +217,14 @@ void EXTI1_IRQHandler(void)
     /* USER CODE BEGIN LL_EXTI_LINE_1 */
     current_time_us = TIM2->CNT;
 
-    if( (current_time_us - tick[1]) > 5000){
-     	tick[0] = current_time_us - tick[1];
+    if( (current_time_us - tick_VSYNC[1]) > THRESHOLD_TIMER_VSYNC){
+    	tick_VSYNC[0] = current_time_us - tick_VSYNC[1];
 
-		tick[1] = current_time_us;
+		tick_VSYNC[1] = current_time_us;
 
+
+		freezed_counter_rows_per_frame = counter_rows_per_frame;
+		counter_rows_per_frame = 0;
     }
 
     /* USER CODE END LL_EXTI_LINE_1 */
@@ -225,6 +232,34 @@ void EXTI1_IRQHandler(void)
   /* USER CODE BEGIN EXTI1_IRQn 1 */
 
   /* USER CODE END EXTI1_IRQn 1 */
+}
+
+/**
+  * @brief This function handles EXTI line2 interrupt.
+  */
+void EXTI2_IRQHandler(void)
+{
+  /* USER CODE BEGIN EXTI2_IRQn 0 */
+
+  /* USER CODE END EXTI2_IRQn 0 */
+  if (LL_EXTI_IsActiveFlag_0_31(LL_EXTI_LINE_2) != RESET)
+  {
+    LL_EXTI_ClearFlag_0_31(LL_EXTI_LINE_2);
+    /* USER CODE BEGIN LL_EXTI_LINE_2 */
+    current_time_us = TIM2->CNT;
+
+    if( (current_time_us - tick_HREF[1]) > THRESHOLD_TIMER_HREF){
+    	tick_HREF[0] = current_time_us - tick_HREF[1];
+
+    	tick_HREF[1] = current_time_us;
+
+    	counter_rows_per_frame++;
+    }
+    /* USER CODE END LL_EXTI_LINE_2 */
+  }
+  /* USER CODE BEGIN EXTI2_IRQn 1 */
+
+  /* USER CODE END EXTI2_IRQn 1 */
 }
 
 /* USER CODE BEGIN 1 */

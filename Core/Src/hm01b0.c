@@ -413,7 +413,6 @@ int HM01B0_EnableCam(struct HM01B0_HandlerTypeDef* camera){
 	err = HM01B0_ResetBit(camera, REG_BIT_CONTROL, 6);
 	if( err != 0 ) return err;
 
-
 	//Attiviamo il Gated Clock
 	err = HM01B0_SetBit(camera, REG_OSC_CLK_DIV, 5);
 	if( err != 0 ) return err;
@@ -437,8 +436,8 @@ int HM01B0_EnableTestPatternMode(struct HM01B0_HandlerTypeDef* camera){
 	err = HM01B0_SetBit(camera, REG_TEST_PATTERN_MODE, 0);
 	if( err != 0 ) return err;
 
-	//Configuriamo la modaità "Walking 1"
-	err = HM01B0_SetBit(camera, REG_TEST_PATTERN_MODE, 1);
+	//Configuriamo la modalità "Walking 1"
+	err = HM01B0_SetBit(camera, REG_TEST_PATTERN_MODE, 4);
 
 	return err;
 
