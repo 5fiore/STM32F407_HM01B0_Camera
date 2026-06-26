@@ -65,8 +65,12 @@ do { \
 #define REG_LINE_LENGTH_PCK_L 		((uint16_t)(0x0343))
 #define REG_OSC_CLK_DIV 			((uint16_t)(0x3060))
 #define REG_TEST_PATTERN_MODE		((uint16_t)(0x0601))
-
-
+#define REG_BLACK_LEVEL_CORRECTION	((uint16_t)(0x1000))
+#define REG_AUTOMATIC_EXPOSURE_CTRL	((uint16_t)(0x2100))
+#define REG_DIGITAL_GAIN_H 			((uint16_t)(0x020E))
+#define REG_DIGITAL_GAIN_L			((uint16_t)(0x020F))
+#define REG_ANALOG_GAIN 			((uint16_t)(0x0205))
+#define REG_STATISTIC_CTRL			((uint16_t)(0x2000))
 
 int HM01B0_Write_Reg(struct HM01B0_HandlerTypeDef* camera, uint16_t reg, uint8_t value);
 int HM01B0_Read_Reg(struct HM01B0_HandlerTypeDef* camera, uint16_t reg, uint8_t* data_received);

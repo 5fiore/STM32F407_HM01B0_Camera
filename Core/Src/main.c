@@ -92,6 +92,8 @@ int main(void)
   MX_I2C1_Init();
   MX_TIM2_Init();
   /* USER CODE BEGIN 2 */
+  //per disattivare gli interrupt sulla Line1 durante la configurazione dei registri della camera, così che il
+  //debug sia lineare e non debba entrare a ripetizioni nel relativo Handler
   LL_EXTI_DisableIT_0_31(LL_EXTI_LINE_1);
   type_def_camera.I2C = I2C1;
   type_def_camera.camera_address = 0x24;

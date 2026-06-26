@@ -438,6 +438,36 @@ int HM01B0_EnableTestPatternMode(struct HM01B0_HandlerTypeDef* camera){
 
 	//Configuriamo la modalità "Walking 1"
 	err = HM01B0_SetBit(camera, REG_TEST_PATTERN_MODE, 4);
+	if( err != 0 ) return err;
+
+	//Disabilitiamo la Black Level Correction
+	err = HM01B0_ResetBit(camera, REG_BLACK_LEVEL_CORRECTION, 0);
+	if( err != 0 ) return err;
+
+	//Disabilitiamo l'Automatic Exposure del blocco AEG (Automatic Exposure Gain)
+	err = HM01B0_ResetBit(camera, REG_AUTOMATIC_EXPOSURE_CTRL, 0);
+	if( err != 0 ) return err;
+
+	//Disabilitiamo l'Automatic Exposure del blocco STAT (Statistic)
+	err = HM01B0_ResetBit(camera, REG_STATISTIC_CTRL, 0);
+	if( err != 0 ) return err;
+
+
+
+	//Finora abbiamo cambiato la configurazione di default dei registri.
+	//Adesso, invece, impostiamo i registri che di default sarebbero già corretti,
+	//ma magari sono stati modificati precedentemente dall'utente
+
+	//Forziamo il Digital Gain a 1x (nessun moltiplicatore)
+	//Scriviamo 0x01 nel registro alto di DIGITAL_GAIN, e 0x00 nel registro basso
+	err = HM01B0_Write_Reg(camera, REG_DIGITAL_GAIN_H, 0x01);
+	if( err != 0 ) return err;
+
+	err = HM01B0_Write_Reg(camera, REG_DIGITAL_GAIN_L, 0x00);
+	if( err != 0 ) return err;
+
+	//Forziamo l'Analog Gain a 1x (nessun moltiplicatore)
+	err = HM01B0_Write_Reg(camera, REG_ANALOG_GAIN, 0x00);
 
 	return err;
 
