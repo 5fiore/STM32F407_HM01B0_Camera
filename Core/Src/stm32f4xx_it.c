@@ -47,6 +47,9 @@ volatile uint32_t tick_HREF[] = {0, 0};
 volatile uint32_t current_time_us = 0;
 volatile uint32_t counter_rows_per_frame = 0;
 volatile uint32_t freezed_counter_rows_per_frame = 0;
+
+volatile uint16_t spi_vector[64];
+volatile int index_spi = 0;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -62,7 +65,8 @@ volatile uint32_t freezed_counter_rows_per_frame = 0;
 /* External variables --------------------------------------------------------*/
 
 /* USER CODE BEGIN EV */
-
+extern volatile uint8_t next_double_buffer[324*2];
+extern struct HM01B0_HandlerTypeDef type_def_camera;
 /* USER CODE END EV */
 
 /******************************************************************************/
@@ -260,6 +264,63 @@ void EXTI2_IRQHandler(void)
   /* USER CODE BEGIN EXTI2_IRQn 1 */
 
   /* USER CODE END EXTI2_IRQn 1 */
+}
+
+/**
+  * @brief This function handles SPI1 global interrupt.
+  */
+void SPI1_IRQHandler(void)
+{
+  /* USER CODE BEGIN SPI1_IRQn 0 */
+	spi_vector[index_spi] = SPI1->DR;
+	index_spi++;
+
+	if(index_spi >= 63) index_spi = 0;
+  /* USER CODE END SPI1_IRQn 0 */
+  /* USER CODE BEGIN SPI1_IRQn 1 */
+
+  /* USER CODE END SPI1_IRQn 1 */
+}
+
+/**
+  * @brief This function handles DMA2 stream2 global interrupt.
+  */
+void DMA2_Stream2_IRQHandler(void)
+{
+  /* USER CODE BEGIN DMA2_Stream2_IRQn 0 */
+	LL_SPI_Disable(SPI1);
+
+	LL_DMA_DisableStream(DMA2, LL_DMA_STREAM_2);
+	while(LL_DMA_IsEnabledStream(DMA2, LL_DMA_STREAM_2)){}
+
+	LL_DMA_ClearFlag_TC2(DMA2);
+	LL_DMA_DisableIT_TC(DMA2, LL_DMA_STREAM_2);
+
+  LL_DMA_SetM2MSrcAddress(DMA2, LL_DMA_STREAM_2, (uint32_t) &(SPI1->DR));
+  LL_DMA_SetM2MDstAddress(DMA2, LL_DMA_STREAM_2, (uint32_t) next_double_buffer);
+
+  LL_DMA_SetDataLength(DMA2, LL_DMA_STREAM_2, (uint32_t) (324*2));
+
+
+  //Disabilitiamo lo Streaming, resettando i bit [2:0] del registro MODE_SELECT
+  //STACCA ALIMENTAZIONE ALLA CAMERA SU BREAKPOINT
+  	HM01B0_ResetBit(&type_def_camera, REG_MODE_SELECT, 0);
+  	HM01B0_ResetBit(&type_def_camera, REG_MODE_SELECT, 1);
+  	HM01B0_ResetBit(&type_def_camera, REG_MODE_SELECT, 2);
+
+	LL_DMA_EnableStream(DMA2, LL_DMA_STREAM_2);
+	LL_SPI_Enable(SPI1);
+
+  LL_SPI_EnableIT_ERR(SPI1);
+  LL_SPI_EnableDMAReq_RX(SPI1);
+
+  HM01B0_EnableTestPatternMode(&type_def_camera);
+  HM01B0_EnableCam(&type_def_camera);
+
+  /* USER CODE END DMA2_Stream2_IRQn 0 */
+  /* USER CODE BEGIN DMA2_Stream2_IRQn 1 */
+
+  /* USER CODE END DMA2_Stream2_IRQn 1 */
 }
 
 /* USER CODE BEGIN 1 */

@@ -18,7 +18,9 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
+#include "dma.h"
 #include "i2c.h"
+#include "spi.h"
 #include "tim.h"
 #include "gpio.h"
 
@@ -46,6 +48,9 @@
 
 /* USER CODE BEGIN PV */
 struct HM01B0_HandlerTypeDef type_def_camera;
+
+volatile uint8_t double_buffer[324*2];
+volatile uint8_t next_double_buffer[324*2];
 
 /* USER CODE END PV */
 
@@ -89,14 +94,53 @@ int main(void)
 
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
+  MX_DMA_Init();
   MX_I2C1_Init();
   MX_TIM2_Init();
+  MX_SPI1_Init();
   /* USER CODE BEGIN 2 */
   //per disattivare gli interrupt sulla Line1 durante la configurazione dei registri della camera, così che il
   //debug sia lineare e non debba entrare a ripetizioni nel relativo Handler
   LL_EXTI_DisableIT_0_31(LL_EXTI_LINE_1);
   type_def_camera.I2C = I2C1;
   type_def_camera.camera_address = 0x24;
+
+
+
+  LL_DMA_SetM2MSrcAddress(DMA2, LL_DMA_STREAM_2, (uint32_t) &(SPI1->DR));
+  LL_DMA_SetM2MDstAddress(DMA2, LL_DMA_STREAM_2, (uint32_t) double_buffer);
+
+  LL_DMA_SetDataLength(DMA2, LL_DMA_STREAM_2, (uint32_t) (324*2));
+
+
+
+  /*
+	LL_DMA_EnableIT_HT(DMA2, LL_DMA_STREAM_2);
+  LL_DMA_EnableIT_TC(DMA2, LL_DMA_STREAM_2);
+  */
+
+  LL_DMA_EnableIT_TC(DMA2, LL_DMA_STREAM_2);
+
+  /*
+  LL_DMA_EnableIT_TE(DMA2, LL_DMA_STREAM_2);
+  LL_DMA_EnableIT_DME(DMA2, LL_DMA_STREAM_2);
+  LL_DMA_EnableIT_FE(DMA2, LL_DMA_STREAM_2);
+
+	*/
+
+
+  LL_DMA_EnableStream(DMA2, LL_DMA_STREAM_2);
+
+
+
+
+  LL_SPI_Enable(SPI1);
+  uint32_t contenuto_CR1_SPI1 = SPI1->CR1;
+  //LL_GPIO_ResetOutputPin(GPIOA, LL_GPIO_PIN_4);
+  //LL_SPI_EnableIT_RXNE(SPI1);
+  LL_SPI_EnableIT_ERR(SPI1);
+  LL_SPI_EnableDMAReq_RX(SPI1);
+
 
 
   HM01B0_EnableTestPatternMode(&type_def_camera);
@@ -175,7 +219,7 @@ void SystemClock_Config(void)
   RCC_ClkInitStruct.SYSCLKSource = RCC_SYSCLKSOURCE_PLLCLK;
   RCC_ClkInitStruct.AHBCLKDivider = RCC_SYSCLK_DIV1;
   RCC_ClkInitStruct.APB1CLKDivider = RCC_HCLK_DIV4;
-  RCC_ClkInitStruct.APB2CLKDivider = RCC_HCLK_DIV4;
+  RCC_ClkInitStruct.APB2CLKDivider = RCC_HCLK_DIV2;
 
   if (HAL_RCC_ClockConfig(&RCC_ClkInitStruct, FLASH_LATENCY_5) != HAL_OK)
   {
