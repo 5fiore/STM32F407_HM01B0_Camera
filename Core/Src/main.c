@@ -49,8 +49,8 @@
 /* USER CODE BEGIN PV */
 struct HM01B0_HandlerTypeDef type_def_camera;
 
-volatile uint8_t double_buffer[324*2];
-volatile uint8_t next_double_buffer[324*2];
+volatile uint8_t double_buffer[326*2];
+volatile uint8_t next_double_buffer[326*2];
 
 /* USER CODE END PV */
 
@@ -110,7 +110,7 @@ int main(void)
   LL_DMA_SetM2MSrcAddress(DMA2, LL_DMA_STREAM_2, (uint32_t) &(SPI1->DR));
   LL_DMA_SetM2MDstAddress(DMA2, LL_DMA_STREAM_2, (uint32_t) double_buffer);
 
-  LL_DMA_SetDataLength(DMA2, LL_DMA_STREAM_2, (uint32_t) (324*2));
+  LL_DMA_SetDataLength(DMA2, LL_DMA_STREAM_2, (uint32_t) (326*2));
 
 
 

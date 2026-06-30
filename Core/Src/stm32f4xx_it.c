@@ -50,6 +50,7 @@ volatile uint32_t freezed_counter_rows_per_frame = 0;
 
 volatile uint16_t spi_vector[64];
 volatile int index_spi = 0;
+volatile int counter_tc = 0;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -288,6 +289,9 @@ void SPI1_IRQHandler(void)
 void DMA2_Stream2_IRQHandler(void)
 {
   /* USER CODE BEGIN DMA2_Stream2_IRQn 0 */
+
+	counter_tc++;
+	/*
 	LL_SPI_Disable(SPI1);
 
 	LL_DMA_DisableStream(DMA2, LL_DMA_STREAM_2);
@@ -299,7 +303,7 @@ void DMA2_Stream2_IRQHandler(void)
   LL_DMA_SetM2MSrcAddress(DMA2, LL_DMA_STREAM_2, (uint32_t) &(SPI1->DR));
   LL_DMA_SetM2MDstAddress(DMA2, LL_DMA_STREAM_2, (uint32_t) next_double_buffer);
 
-  LL_DMA_SetDataLength(DMA2, LL_DMA_STREAM_2, (uint32_t) (324*2));
+  LL_DMA_SetDataLength(DMA2, LL_DMA_STREAM_2, (uint32_t) (326*2));
 
 
   //Disabilitiamo lo Streaming, resettando i bit [2:0] del registro MODE_SELECT
@@ -316,6 +320,8 @@ void DMA2_Stream2_IRQHandler(void)
 
   HM01B0_EnableTestPatternMode(&type_def_camera);
   HM01B0_EnableCam(&type_def_camera);
+
+  */
 
   /* USER CODE END DMA2_Stream2_IRQn 0 */
   /* USER CODE BEGIN DMA2_Stream2_IRQn 1 */
