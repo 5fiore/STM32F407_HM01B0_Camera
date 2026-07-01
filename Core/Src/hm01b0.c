@@ -523,12 +523,67 @@ int HM01B0_EnableDMA(struct HM01B0_HandlerTypeDef* camera){
 
 	int err = 0;
 
+	//Prepariamo il DMA
 	err = HM01B0_PrepareDMA(camera);
 	if( err != 0 ) return err;
 
+	//Abilitiamo lo Stream del DMA
 	LL_DMA_EnableStream(camera->DMA, camera->DMA_Stream);
 
 	return err;
 
 }
+
+
+
+int HM01B0_PrepareSPI(struct HM01B0_HandlerTypeDef* camera){
+
+	uint32_t dummy_read;
+
+	//Disabilitiamo la SPI, resettando la FSM interna
+	LL_SPI_Disable(camera->SPI);
+
+	//Controllo del Flag BSY (Busy), con implementazione del Timeout. Vedi "Reference Manual", sezione 28.3.8
+	uint32_t start_time = HAL_GetTick();
+	while( LL_SPI_IsActiveFlag_BSY(camera->SPI) ){
+		PREP_MANAGE_TIMEOUT(SPI_PREP_TIMEOUT, SPI_PREP_ERROR_TIMEOUT, start_time);
+	}
+
+	//Puliamo eventualmente il Data Register, così da abbassare il flag RXNE
+	if(LL_SPI_IsActiveFlag_RXNE(camera->SPI)){
+		dummy_read = camera->SPI->DR;
+	}
+
+
+	//Abilitiamo gli interrupt desiderati
+
+	//LL_SPI_EnableIT_RXNE(camera->SPI);
+	//LL_SPI_EnableIT_ERR(camera->SPI);
+
+
+	//Attiviamo le DMA Request quando il Data Register è pieno
+	LL_SPI_EnableDMAReq_RX(camera->SPI);
+
+
+	return PREPARATION_OK;
+
+}
+
+
+int HM01B0_EnableSPI(struct HM01B0_HandlerTypeDef* camera){
+
+	int err = 0;
+
+	//Prepariamo la SPI
+	err = HM01B0_PrepareSPI(camera);
+	if( err != 0 ) return err;
+
+	//Abilitiamo la SPI
+	LL_SPI_Enable(camera->SPI);
+
+	return err;
+
+}
+
+
 

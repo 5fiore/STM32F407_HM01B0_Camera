@@ -84,6 +84,8 @@ int HM01B0_EnableCam(struct HM01B0_HandlerTypeDef* camera);
 int HM01B0_EnableTestPatternMode(struct HM01B0_HandlerTypeDef* camera);
 int HM01B0_PrepareDMA(struct HM01B0_HandlerTypeDef* camera);
 int HM01B0_EnableDMA(struct HM01B0_HandlerTypeDef* camera);
+int HM01B0_PrepareSPI(struct HM01B0_HandlerTypeDef* camera);
+int HM01B0_EnableSPI(struct HM01B0_HandlerTypeDef* camera);
 
 
 
@@ -102,8 +104,8 @@ extern const struct sensor_reg hm01b0_324x324[];
 #define PREPARATION_OK				0
 #define DMA_PREP_ERROR_TIMEOUT		-7
 #define SPI_PREP_ERROR_TIMEOUT 		-8
-#define DMA_PREP_TIMEOUT					5
-#define SPI_PREP_TIMEOUT
+#define DMA_PREP_TIMEOUT			5
+#define SPI_PREP_TIMEOUT			5
 
 
 //Insieme di istruzioni per gestire la preparazione del DMA

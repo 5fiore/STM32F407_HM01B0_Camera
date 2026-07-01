@@ -113,13 +113,11 @@ int main(void)
 
   int res_enable_dma = HM01B0_EnableDMA(&type_def_camera);
 
-  int prova = RECEIVED_PIXELS_PER_ROW;
 
-  LL_SPI_Enable(SPI1);
+  int res_enable_spi = HM01B0_EnableSPI(&type_def_camera);
+
   uint32_t contenuto_CR1_SPI1 = SPI1->CR1;
-  //LL_SPI_EnableIT_RXNE(SPI1);
-  LL_SPI_EnableIT_ERR(SPI1);
-  LL_SPI_EnableDMAReq_RX(SPI1);
+
 
 
 

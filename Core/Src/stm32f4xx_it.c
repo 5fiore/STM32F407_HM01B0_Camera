@@ -293,35 +293,6 @@ void DMA2_Stream2_IRQHandler(void)
 	counter_tc++;
 
 
-	/*
-	LL_SPI_Disable(SPI1);
-
-	LL_DMA_DisableStream(DMA2, LL_DMA_STREAM_2);
-	while(LL_DMA_IsEnabledStream(DMA2, LL_DMA_STREAM_2)){}
-
-	LL_DMA_ClearFlag_TC2(DMA2);
-	LL_DMA_DisableIT_TC(DMA2, LL_DMA_STREAM_2);
-
-  LL_DMA_SetM2MSrcAddress(DMA2, LL_DMA_STREAM_2, (uint32_t) &(SPI1->DR));
-  LL_DMA_SetM2MDstAddress(DMA2, LL_DMA_STREAM_2, (uint32_t) next_double_buffer);
-
-  LL_DMA_SetDataLength(DMA2, LL_DMA_STREAM_2, (uint32_t) (326*2));
-
-
-  //Disabilitiamo lo Streaming, resettando i bit [2:0] del registro MODE_SELECT
-  //STACCA ALIMENTAZIONE ALLA CAMERA SU BREAKPOINT
-  	HM01B0_ResetBit(&type_def_camera, REG_MODE_SELECT, 0);
-  	HM01B0_ResetBit(&type_def_camera, REG_MODE_SELECT, 1);
-  	HM01B0_ResetBit(&type_def_camera, REG_MODE_SELECT, 2);
-
-	LL_DMA_EnableStream(DMA2, LL_DMA_STREAM_2);
-	LL_SPI_Enable(SPI1);
-
-  LL_SPI_EnableIT_ERR(SPI1);
-  LL_SPI_EnableDMAReq_RX(SPI1);
-
-  HM01B0_EnableTestPatternMode(&type_def_camera);
-  HM01B0_EnableCam(&type_def_camera);
 
   */
 
