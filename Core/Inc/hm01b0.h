@@ -74,6 +74,9 @@ do { \
 #define REG_DIGITAL_GAIN_L			((uint16_t)(0x020F))
 #define REG_ANALOG_GAIN 			((uint16_t)(0x0205))
 #define REG_STATISTIC_CTRL			((uint16_t)(0x2000))
+#define REG_SW_RESET				((uint16_t)(0x0103))
+
+
 
 int HM01B0_Write_Reg(struct HM01B0_HandlerTypeDef* camera, uint16_t reg, uint8_t value);
 int HM01B0_Read_Reg(struct HM01B0_HandlerTypeDef* camera, uint16_t reg, uint8_t* data_received);

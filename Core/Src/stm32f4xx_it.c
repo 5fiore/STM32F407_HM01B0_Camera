@@ -293,9 +293,6 @@ void DMA2_Stream2_IRQHandler(void)
 	counter_tc++;
 
 
-
-  */
-
   /* USER CODE END DMA2_Stream2_IRQn 0 */
   /* USER CODE BEGIN DMA2_Stream2_IRQn 1 */
 

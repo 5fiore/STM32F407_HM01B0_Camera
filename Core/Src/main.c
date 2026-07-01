@@ -102,6 +102,8 @@ int main(void)
   //per disattivare gli interrupt sulla Line1 durante la configurazione dei registri della camera, così che il
   //debug sia lineare e non debba entrare a ripetizioni nel relativo Handler
   LL_EXTI_DisableIT_0_31(LL_EXTI_LINE_1);
+  LL_EXTI_DisableIT_0_31(LL_EXTI_LINE_2);
+
   type_def_camera.I2C = I2C1;
   type_def_camera.camera_address = 0x24;
   type_def_camera.DMA = DMA2;
@@ -110,15 +112,38 @@ int main(void)
   type_def_camera.receiving_double_buffer = double_buffer;
 
 
+/*
+
+  int res_enable_spi = HM01B0_EnableSPI(&type_def_camera);
 
   int res_enable_dma = HM01B0_EnableDMA(&type_def_camera);
 
+*/
 
-  int res_enable_spi = HM01B0_EnableSPI(&type_def_camera);
+  HM01B0_PrepareDMA(&type_def_camera);
+  HM01B0_PrepareSPI(&type_def_camera);
+
+
+  int res_enable_cam = HM01B0_EnableCam(&type_def_camera);
+
+  while(LL_GPIO_IsInputPinSet(GPIOE, LL_GPIO_PIN_2) == 0){};
+  while(LL_GPIO_IsInputPinSet(GPIOE, LL_GPIO_PIN_2) != 0){};
+
+
+  LL_DMA_EnableStream((&type_def_camera)->DMA, (&type_def_camera)->DMA_Stream);
+  LL_SPI_Enable((&type_def_camera)->SPI);
+
+
 
   uint32_t contenuto_CR1_SPI1 = SPI1->CR1;
 
 
+
+
+
+
+  uint8_t contenuto_0103;	//REG_SW_RESET
+  int res_lett_0103 = HM01B0_Read_Reg(&type_def_camera, 0x0103, &contenuto_0103);
 
 
   HM01B0_EnableTestPatternMode(&type_def_camera);
@@ -126,7 +151,6 @@ int main(void)
   int res_lett_0601 = HM01B0_Read_Reg(&type_def_camera, REG_TEST_PATTERN_MODE, &contenuto_0601);
 
 
-  int res_enable_cam = HM01B0_EnableCam(&type_def_camera);
 
 
   uint8_t contenuto_0100;	//REG_MODE_SELECT
@@ -145,8 +169,13 @@ int main(void)
 
 
   LL_TIM_EnableCounter(TIM2);
-  LL_EXTI_ClearFlag_0_31(LL_EXTI_LINE_1);
-  LL_EXTI_EnableIT_0_31(LL_EXTI_LINE_1);
+  //LL_EXTI_ClearFlag_0_31(LL_EXTI_LINE_1);
+  //LL_EXTI_EnableIT_0_31(LL_EXTI_LINE_1);
+
+  //LL_EXTI_ClearFlag_0_31(LL_EXTI_LINE_2);
+  //LL_EXTI_EnableIT_0_31(LL_EXTI_LINE_2);
+
+
   /* USER CODE END 2 */
 
   /* Infinite loop */

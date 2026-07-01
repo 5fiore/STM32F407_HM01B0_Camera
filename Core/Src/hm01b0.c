@@ -383,7 +383,13 @@ int HM01B0_ResetBit(struct HM01B0_HandlerTypeDef* camera, uint16_t reg, int bit_
  * Accendiamo la camera in modalità Streaming_1 e con un interfaccia 1-bit
  */
 int HM01B0_EnableCam(struct HM01B0_HandlerTypeDef* camera){
+
 	int err = 0;
+
+	//Eseguiamo un Software Reset della camera
+	err = HM01B0_ResetBit(camera, REG_SW_RESET, 0);
+	if( err != 0 ) return err;
+
 
 	/*
 	 * La camera di default pensa di trasmettere con interfaccia ad 8-bit.
@@ -401,8 +407,6 @@ int HM01B0_EnableCam(struct HM01B0_HandlerTypeDef* camera){
 	if( err != 0 ) return err;
 
 	//Il Clock Divider dei registri è già settato correttamente di default.
-
-
 
 
 	//Attiviamo la trasmissione seriale, settando il bit 5 del registro BIT_CONTROL
@@ -432,13 +436,6 @@ int HM01B0_EnableCam(struct HM01B0_HandlerTypeDef* camera){
 int HM01B0_EnableTestPatternMode(struct HM01B0_HandlerTypeDef* camera){
 	int err = 0;
 
-	//Attiviamo la modalità Test Pattern
-	err = HM01B0_SetBit(camera, REG_TEST_PATTERN_MODE, 0);
-	if( err != 0 ) return err;
-
-	//Configuriamo la modalità "Walking 1"
-	err = HM01B0_SetBit(camera, REG_TEST_PATTERN_MODE, 4);
-	if( err != 0 ) return err;
 
 	//Disabilitiamo la Black Level Correction
 	err = HM01B0_ResetBit(camera, REG_BLACK_LEVEL_CORRECTION, 0);
@@ -468,6 +465,17 @@ int HM01B0_EnableTestPatternMode(struct HM01B0_HandlerTypeDef* camera){
 
 	//Forziamo l'Analog Gain a 1x (nessun moltiplicatore)
 	err = HM01B0_Write_Reg(camera, REG_ANALOG_GAIN, 0x00);
+
+
+
+	//Attiviamo la modalità Test Pattern
+	err = HM01B0_SetBit(camera, REG_TEST_PATTERN_MODE, 0);
+	if( err != 0 ) return err;
+
+	//Configuriamo la modalità "Walking 1"
+	err = HM01B0_SetBit(camera, REG_TEST_PATTERN_MODE, 4);
+	if( err != 0 ) return err;
+
 
 	return err;
 
@@ -508,7 +516,7 @@ int HM01B0_PrepareDMA(struct HM01B0_HandlerTypeDef* camera){
 	//Attiviamo gli interrupt desiderati
 
 	//LL_DMA_EnableIT_HT(camera->DMA, camera->DMA_Stream);
-	LL_DMA_EnableIT_TC(camera->DMA, camera->DMA_Stream);
+	//LL_DMA_EnableIT_TC(camera->DMA, camera->DMA_Stream);
 	//LL_DMA_EnableIT_TE(camera->DMA, camera->DMA_Stream);
 	//LL_DMA_EnableIT_DME(camera->DMA, camera->DMA_Stream);
 	//LL_DMA_EnableIT_FE(camera->DMA, camera->DMA_Stream);
@@ -530,6 +538,8 @@ int HM01B0_EnableDMA(struct HM01B0_HandlerTypeDef* camera){
 	//Abilitiamo lo Stream del DMA
 	LL_DMA_EnableStream(camera->DMA, camera->DMA_Stream);
 
+
+
 	return err;
 
 }
@@ -540,18 +550,36 @@ int HM01B0_PrepareSPI(struct HM01B0_HandlerTypeDef* camera){
 
 	uint32_t dummy_read;
 
+
+	//Prima di disattivare la SPI, dobbiamo accertarci di disabilitare lo Stream del DMA a cui è connessa. Vedi "Reference Manual", sezione 10.3.17
+	LL_DMA_DisableStream(camera->DMA, camera->DMA_Stream);
+
+	//Attendiamo che lo Stream sia effettivamente spento, implementando il Timeout
+	uint32_t start_time = HAL_GetTick();
+	while( LL_DMA_IsEnabledStream(camera->DMA, camera->DMA_Stream) ){
+		PREP_MANAGE_TIMEOUT(DMA_PREP_TIMEOUT, DMA_PREP_ERROR_TIMEOUT, start_time);
+
+	}
+
+
 	//Disabilitiamo la SPI, resettando la FSM interna
 	LL_SPI_Disable(camera->SPI);
 
 	//Controllo del Flag BSY (Busy), con implementazione del Timeout. Vedi "Reference Manual", sezione 28.3.8
-	uint32_t start_time = HAL_GetTick();
+	start_time = HAL_GetTick();
 	while( LL_SPI_IsActiveFlag_BSY(camera->SPI) ){
 		PREP_MANAGE_TIMEOUT(SPI_PREP_TIMEOUT, SPI_PREP_ERROR_TIMEOUT, start_time);
 	}
 
+
+	//Puliamo il Flag OVR (Overrun)
+	LL_SPI_ClearFlag_OVR(camera->SPI);
+
+
 	//Puliamo eventualmente il Data Register, così da abbassare il flag RXNE
 	if(LL_SPI_IsActiveFlag_RXNE(camera->SPI)){
 		dummy_read = camera->SPI->DR;
+		(void) dummy_read;	//per evitare warning del compilatore
 	}
 
 
