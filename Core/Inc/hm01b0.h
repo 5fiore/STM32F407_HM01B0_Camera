@@ -20,7 +20,10 @@ struct sensor_reg{
 struct HM01B0_HandlerTypeDef{
 	I2C_TypeDef* I2C;
 	uint8_t camera_address;
-
+	DMA_TypeDef* DMA;
+	uint32_t DMA_Stream;
+	SPI_TypeDef* SPI;
+	volatile uint8_t* receiving_double_buffer;
 
 };
 
@@ -79,6 +82,8 @@ int HM01B0_SetBit(struct HM01B0_HandlerTypeDef* camera, uint16_t reg, int bit_nu
 int HM01B0_ResetBit(struct HM01B0_HandlerTypeDef* camera, uint16_t reg, int bit_number);
 int HM01B0_EnableCam(struct HM01B0_HandlerTypeDef* camera);
 int HM01B0_EnableTestPatternMode(struct HM01B0_HandlerTypeDef* camera);
+int HM01B0_PrepareDMA(struct HM01B0_HandlerTypeDef* camera);
+int HM01B0_EnableDMA(struct HM01B0_HandlerTypeDef* camera);
 
 
 
@@ -86,6 +91,37 @@ int HM01B0_EnableTestPatternMode(struct HM01B0_HandlerTypeDef* camera);
 #define THRESHOLD_TIMER_HREF 30
 
 extern const struct sensor_reg hm01b0_324x324[];
+
+
+#define EFFECTIVE_PIXELS_PER_ROW	320
+#define ACTIVE_PIXELS_PER_ROW		(EFFECTIVE_PIXELS_PER_ROW + 4)
+#define RECEIVED_PIXELS_PER_ROW		(ACTIVE_PIXELS_PER_ROW + 2)
+
+
+
+#define PREPARATION_OK				0
+#define DMA_PREP_ERROR_TIMEOUT		-7
+#define SPI_PREP_ERROR_TIMEOUT 		-8
+#define DMA_PREP_TIMEOUT					5
+#define SPI_PREP_TIMEOUT
+
+
+//Insieme di istruzioni per gestire la preparazione del DMA
+#define PREP_MANAGE_TIMEOUT(PREP_TIMEOUT, PREP_ERROR_TIMEOUT, start_time)	\
+do { \
+	if((HAL_GetTick() - start_time) > (PREP_TIMEOUT)) { \
+		\
+		return (PREP_ERROR_TIMEOUT); \
+	} \
+} while(0)
+/*I caratteri "\" di continuazione di riga servono per dire al compilatore di trattare tutto come se fosse scritto su unica riga.
+ * In questo modo non darà errore.
+ *
+ * Il costrutto "do con while" garantisce che la macro si comporti come una singola istruzione in qualsiasi contesto venga inserita
+ */
+
+
+
 
 
 

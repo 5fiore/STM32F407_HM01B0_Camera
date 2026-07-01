@@ -473,3 +473,62 @@ int HM01B0_EnableTestPatternMode(struct HM01B0_HandlerTypeDef* camera){
 
 }
 
+
+
+int HM01B0_PrepareDMA(struct HM01B0_HandlerTypeDef* camera){
+
+
+	//Disabilitiamo lo Stream
+	LL_DMA_DisableStream(camera->DMA, camera->DMA_Stream);
+
+	//Attendiamo che lo Stream sia effettivamente spento prima di effettuare configurazioni, implementando il Timeout
+	uint32_t start_time = HAL_GetTick();
+	while( LL_DMA_IsEnabledStream(camera->DMA, camera->DMA_Stream) ){
+		PREP_MANAGE_TIMEOUT(DMA_PREP_TIMEOUT, DMA_PREP_ERROR_TIMEOUT, start_time);
+
+	}
+
+	//Puliamo i flag
+	LL_DMA_ClearFlag_HT2(camera->DMA);
+	LL_DMA_ClearFlag_TC2(camera->DMA);
+	LL_DMA_ClearFlag_TE2(camera->DMA);
+	LL_DMA_ClearFlag_DME2(camera->DMA);
+	LL_DMA_ClearFlag_FE2(camera->DMA);
+
+
+	//Configuriamo sorgente e destinazione del trasferimento
+	LL_DMA_SetM2MSrcAddress(camera->DMA, camera->DMA_Stream, (uint32_t) &(camera->SPI->DR));
+	LL_DMA_SetM2MDstAddress(camera->DMA, camera->DMA_Stream, (uint32_t) camera->receiving_double_buffer);
+
+	//Scriviamo il numero di dati da trasferire nel registro NDTR
+	LL_DMA_SetDataLength(camera->DMA, camera->DMA_Stream, (uint32_t) (RECEIVED_PIXELS_PER_ROW * 2));
+
+
+
+	//Attiviamo gli interrupt desiderati
+
+	//LL_DMA_EnableIT_HT(camera->DMA, camera->DMA_Stream);
+	LL_DMA_EnableIT_TC(camera->DMA, camera->DMA_Stream);
+	//LL_DMA_EnableIT_TE(camera->DMA, camera->DMA_Stream);
+	//LL_DMA_EnableIT_DME(camera->DMA, camera->DMA_Stream);
+	//LL_DMA_EnableIT_FE(camera->DMA, camera->DMA_Stream);
+
+
+	return PREPARATION_OK;
+}
+
+
+
+int HM01B0_EnableDMA(struct HM01B0_HandlerTypeDef* camera){
+
+	int err = 0;
+
+	err = HM01B0_PrepareDMA(camera);
+	if( err != 0 ) return err;
+
+	LL_DMA_EnableStream(camera->DMA, camera->DMA_Stream);
+
+	return err;
+
+}
+

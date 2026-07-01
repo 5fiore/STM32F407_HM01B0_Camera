@@ -291,6 +291,8 @@ void DMA2_Stream2_IRQHandler(void)
   /* USER CODE BEGIN DMA2_Stream2_IRQn 0 */
 
 	counter_tc++;
+
+
 	/*
 	LL_SPI_Disable(SPI1);
 

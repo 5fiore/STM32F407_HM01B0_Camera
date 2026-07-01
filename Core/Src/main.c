@@ -49,7 +49,7 @@
 /* USER CODE BEGIN PV */
 struct HM01B0_HandlerTypeDef type_def_camera;
 
-volatile uint8_t double_buffer[326*2];
+volatile uint8_t double_buffer[RECEIVED_PIXELS_PER_ROW*2];
 volatile uint8_t next_double_buffer[326*2];
 
 /* USER CODE END PV */
@@ -104,39 +104,19 @@ int main(void)
   LL_EXTI_DisableIT_0_31(LL_EXTI_LINE_1);
   type_def_camera.I2C = I2C1;
   type_def_camera.camera_address = 0x24;
+  type_def_camera.DMA = DMA2;
+  type_def_camera.DMA_Stream = LL_DMA_STREAM_2;
+  type_def_camera.SPI = SPI1;
+  type_def_camera.receiving_double_buffer = double_buffer;
 
 
 
-  LL_DMA_SetM2MSrcAddress(DMA2, LL_DMA_STREAM_2, (uint32_t) &(SPI1->DR));
-  LL_DMA_SetM2MDstAddress(DMA2, LL_DMA_STREAM_2, (uint32_t) double_buffer);
+  int res_enable_dma = HM01B0_EnableDMA(&type_def_camera);
 
-  LL_DMA_SetDataLength(DMA2, LL_DMA_STREAM_2, (uint32_t) (326*2));
-
-
-
-  /*
-	LL_DMA_EnableIT_HT(DMA2, LL_DMA_STREAM_2);
-  LL_DMA_EnableIT_TC(DMA2, LL_DMA_STREAM_2);
-  */
-
-  LL_DMA_EnableIT_TC(DMA2, LL_DMA_STREAM_2);
-
-  /*
-  LL_DMA_EnableIT_TE(DMA2, LL_DMA_STREAM_2);
-  LL_DMA_EnableIT_DME(DMA2, LL_DMA_STREAM_2);
-  LL_DMA_EnableIT_FE(DMA2, LL_DMA_STREAM_2);
-
-	*/
-
-
-  LL_DMA_EnableStream(DMA2, LL_DMA_STREAM_2);
-
-
-
+  int prova = RECEIVED_PIXELS_PER_ROW;
 
   LL_SPI_Enable(SPI1);
   uint32_t contenuto_CR1_SPI1 = SPI1->CR1;
-  //LL_GPIO_ResetOutputPin(GPIOA, LL_GPIO_PIN_4);
   //LL_SPI_EnableIT_RXNE(SPI1);
   LL_SPI_EnableIT_ERR(SPI1);
   LL_SPI_EnableDMAReq_RX(SPI1);
