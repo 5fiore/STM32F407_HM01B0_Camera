@@ -527,25 +527,6 @@ int HM01B0_PrepareDMA(struct HM01B0_HandlerTypeDef* camera){
 
 
 
-int HM01B0_EnableDMA(struct HM01B0_HandlerTypeDef* camera){
-
-	int err = 0;
-
-	//Prepariamo il DMA
-	err = HM01B0_PrepareDMA(camera);
-	if( err != 0 ) return err;
-
-	//Abilitiamo lo Stream del DMA
-	LL_DMA_EnableStream(camera->DMA, camera->DMA_Stream);
-
-
-
-	return err;
-
-}
-
-
-
 int HM01B0_PrepareSPI(struct HM01B0_HandlerTypeDef* camera){
 
 	uint32_t dummy_read;
@@ -598,20 +579,6 @@ int HM01B0_PrepareSPI(struct HM01B0_HandlerTypeDef* camera){
 }
 
 
-int HM01B0_EnableSPI(struct HM01B0_HandlerTypeDef* camera){
-
-	int err = 0;
-
-	//Prepariamo la SPI
-	err = HM01B0_PrepareSPI(camera);
-	if( err != 0 ) return err;
-
-	//Abilitiamo la SPI
-	LL_SPI_Enable(camera->SPI);
-
-	return err;
-
-}
 
 
 

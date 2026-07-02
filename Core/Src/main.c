@@ -112,22 +112,14 @@ int main(void)
   type_def_camera.receiving_double_buffer = double_buffer;
 
 
-/*
-
-  int res_enable_spi = HM01B0_EnableSPI(&type_def_camera);
-
-  int res_enable_dma = HM01B0_EnableDMA(&type_def_camera);
-
-*/
-
   HM01B0_PrepareDMA(&type_def_camera);
   HM01B0_PrepareSPI(&type_def_camera);
 
 
   int res_enable_cam = HM01B0_EnableCam(&type_def_camera);
 
-  while(LL_GPIO_IsInputPinSet(GPIOE, LL_GPIO_PIN_2) == 0){};
-  while(LL_GPIO_IsInputPinSet(GPIOE, LL_GPIO_PIN_2) != 0){};
+  while(LL_GPIO_IsInputPinSet(GPIOE, LL_GPIO_PIN_1) == 0){};
+  while(LL_GPIO_IsInputPinSet(GPIOE, LL_GPIO_PIN_1) != 0){};
 
 
   LL_DMA_EnableStream((&type_def_camera)->DMA, (&type_def_camera)->DMA_Stream);

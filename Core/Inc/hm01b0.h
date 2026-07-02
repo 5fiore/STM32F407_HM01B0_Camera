@@ -86,9 +86,8 @@ int HM01B0_ResetBit(struct HM01B0_HandlerTypeDef* camera, uint16_t reg, int bit_
 int HM01B0_EnableCam(struct HM01B0_HandlerTypeDef* camera);
 int HM01B0_EnableTestPatternMode(struct HM01B0_HandlerTypeDef* camera);
 int HM01B0_PrepareDMA(struct HM01B0_HandlerTypeDef* camera);
-int HM01B0_EnableDMA(struct HM01B0_HandlerTypeDef* camera);
 int HM01B0_PrepareSPI(struct HM01B0_HandlerTypeDef* camera);
-int HM01B0_EnableSPI(struct HM01B0_HandlerTypeDef* camera);
+
 
 
 
