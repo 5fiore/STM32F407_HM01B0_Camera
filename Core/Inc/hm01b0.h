@@ -19,12 +19,14 @@ struct sensor_reg{
 
 struct HM01B0_HandlerTypeDef{
 	I2C_TypeDef* I2C;
-	uint8_t camera_address;
+	uint8_t camera_address;							//Indirizzo I2C della camera
 	DMA_TypeDef* DMA;
 	uint32_t DMA_Stream;
 	SPI_TypeDef* SPI;
-	volatile uint8_t* receiving_double_buffer;
-
+	volatile uint8_t* receiving_double_buffer;		//Double-Buffer in RAM dove il DMA scrive i pixel ricevuti dalla SPI
+	GPIO_TypeDef* VSYNC_GPIO;						//Porta GPIO a cui colleghiamo VSYNC
+	uint32_t VSYNC_Pin;								//Pin a cui colleghiamo VSYNC
+	TIM_TypeDef* TIMER;								//Per implementare i Timeout con Timer. Va implementato a 1MHz, così che conti i us
 };
 
 #define I2C_REQUEST_WRITE			0x00
@@ -87,6 +89,7 @@ int HM01B0_EnableCam(struct HM01B0_HandlerTypeDef* camera);
 int HM01B0_EnableTestPatternMode(struct HM01B0_HandlerTypeDef* camera);
 int HM01B0_PrepareDMA(struct HM01B0_HandlerTypeDef* camera);
 int HM01B0_PrepareSPI(struct HM01B0_HandlerTypeDef* camera);
+int HM01B0_Init(struct HM01B0_HandlerTypeDef* camera);
 
 
 
@@ -106,16 +109,16 @@ extern const struct sensor_reg hm01b0_324x324[];
 #define PREPARATION_OK				0
 #define DMA_PREP_ERROR_TIMEOUT		-7
 #define SPI_PREP_ERROR_TIMEOUT 		-8
-#define DMA_PREP_TIMEOUT			5
-#define SPI_PREP_TIMEOUT			5
+#define DMA_PREP_TIMEOUT_MS			5
+#define SPI_PREP_TIMEOUT_MS			5
 
 
-//Insieme di istruzioni per gestire la preparazione del DMA
-#define PREP_MANAGE_TIMEOUT(PREP_TIMEOUT, PREP_ERROR_TIMEOUT, start_time)	\
+//Implementazione del Timeout tramite SysTick. Da non usare in ISR con priorità maggiore del SysTick.
+#define MANAGE_TIMEOUT_SYSTICK(TIMEOUT_MS, ERROR_TIMEOUT, start_time_ms)	\
 do { \
-	if((HAL_GetTick() - start_time) > (PREP_TIMEOUT)) { \
+	if((HAL_GetTick() - start_time_ms) > (TIMEOUT_MS)) { \
 		\
-		return (PREP_ERROR_TIMEOUT); \
+		return (ERROR_TIMEOUT); \
 	} \
 } while(0)
 /*I caratteri "\" di continuazione di riga servono per dire al compilatore di trattare tutto come se fosse scritto su unica riga.
@@ -127,6 +130,40 @@ do { \
 
 
 
+#define VSYNC_ERROR_TIMEOUT			-9
+/*
+ * Un frame dura circa 69,3 ms.
+ * Quando aspettiamo che VSYNC vada alto, il caso peggiore è che sia appena iniziato il Vertical Blanking. In questo caso bisognerebbe
+ * aspettare (FRAME_LENGTH_LINES - 324)*RECEIVED_PIXELS_PER_ROW*CYCLES_PER_PIXEL*T_PCLK
+ *
+ * Quando aspettiamo che VSYNC vada basso, il caso peggiore è che sia appena iniziato il Frame. In questo caso bisognerebbe
+ * aspettare 324*RECEIVED_PIXELS_PER_ROW*CYCLES_PER_PIXEL*T_PCLK.
+ *
+ * Considerando che ogni volta che chiamiamo HM01B0_EnableCam eseguiamo un Software Reset, bisogna considerare anche il tempo di Boot
+ *
+ *
+ * Per il momento, per semplicità, impostiamo come Timeout sia per aspettare che VSYNC vada alto (H) che basso (L) a 1s = 1000000
+ */
+#define VSYNC_H_TIMEOUT_US			1000000
+#define VSYNC_L_TIMEOUT_US			1000000
+
+//Implementazione del Timeout tramite Timer
+#define MANAGE_TIMEOUT_TIMER(TIMEOUT_US, ERROR_TIMEOUT, start_time_us)	\
+do { \
+	if( ( (uint32_t)(camera->TIMER->CNT - start_time_us) ) > (TIMEOUT_US) ) { \
+		\
+		return (ERROR_TIMEOUT); \
+	} \
+} while(0)
+/*I caratteri "\" di continuazione di riga servono per dire al compilatore di trattare tutto come se fosse scritto su unica riga.
+ * In questo modo non darà errore.
+ *
+ * Il costrutto "do con while" garantisce che la macro si comporti come una singola istruzione in qualsiasi contesto venga inserita
+ */
+
+
+
+#define TIMER_SW_RESET_US 			50000
 
 
 

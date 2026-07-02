@@ -390,6 +390,10 @@ int HM01B0_EnableCam(struct HM01B0_HandlerTypeDef* camera){
 	err = HM01B0_ResetBit(camera, REG_SW_RESET, 0);
 	if( err != 0 ) return err;
 
+	//Implementiamo un timer dopo il SW Reset
+	uint32_t start_time_us = camera->TIMER->CNT;
+	while( (uint32_t)( camera->TIMER->CNT - start_time_us ) <= TIMER_SW_RESET_US ) {}
+
 
 	/*
 	 * La camera di default pensa di trasmettere con interfaccia ad 8-bit.
@@ -490,9 +494,9 @@ int HM01B0_PrepareDMA(struct HM01B0_HandlerTypeDef* camera){
 	LL_DMA_DisableStream(camera->DMA, camera->DMA_Stream);
 
 	//Attendiamo che lo Stream sia effettivamente spento prima di effettuare configurazioni, implementando il Timeout
-	uint32_t start_time = HAL_GetTick();
+	uint32_t start_time_ms = HAL_GetTick();
 	while( LL_DMA_IsEnabledStream(camera->DMA, camera->DMA_Stream) ){
-		PREP_MANAGE_TIMEOUT(DMA_PREP_TIMEOUT, DMA_PREP_ERROR_TIMEOUT, start_time);
+		MANAGE_TIMEOUT_SYSTICK(DMA_PREP_TIMEOUT_MS, DMA_PREP_ERROR_TIMEOUT, start_time_ms);
 
 	}
 
@@ -536,9 +540,9 @@ int HM01B0_PrepareSPI(struct HM01B0_HandlerTypeDef* camera){
 	LL_DMA_DisableStream(camera->DMA, camera->DMA_Stream);
 
 	//Attendiamo che lo Stream sia effettivamente spento, implementando il Timeout
-	uint32_t start_time = HAL_GetTick();
+	uint32_t start_time_ms = HAL_GetTick();
 	while( LL_DMA_IsEnabledStream(camera->DMA, camera->DMA_Stream) ){
-		PREP_MANAGE_TIMEOUT(DMA_PREP_TIMEOUT, DMA_PREP_ERROR_TIMEOUT, start_time);
+		MANAGE_TIMEOUT_SYSTICK(DMA_PREP_TIMEOUT_MS, DMA_PREP_ERROR_TIMEOUT, start_time_ms);
 
 	}
 
@@ -547,9 +551,9 @@ int HM01B0_PrepareSPI(struct HM01B0_HandlerTypeDef* camera){
 	LL_SPI_Disable(camera->SPI);
 
 	//Controllo del Flag BSY (Busy), con implementazione del Timeout. Vedi "Reference Manual", sezione 28.3.8
-	start_time = HAL_GetTick();
+	start_time_ms = HAL_GetTick();
 	while( LL_SPI_IsActiveFlag_BSY(camera->SPI) ){
-		PREP_MANAGE_TIMEOUT(SPI_PREP_TIMEOUT, SPI_PREP_ERROR_TIMEOUT, start_time);
+		MANAGE_TIMEOUT_SYSTICK(SPI_PREP_TIMEOUT_MS, SPI_PREP_ERROR_TIMEOUT, start_time_ms);
 	}
 
 
@@ -570,7 +574,7 @@ int HM01B0_PrepareSPI(struct HM01B0_HandlerTypeDef* camera){
 	//LL_SPI_EnableIT_ERR(camera->SPI);
 
 
-	//Attiviamo le DMA Request quando il Data Register è pieno
+	//Attiviamo le DMA Request che verranno generate quando il Data Register è pieno
 	LL_SPI_EnableDMAReq_RX(camera->SPI);
 
 
@@ -579,6 +583,43 @@ int HM01B0_PrepareSPI(struct HM01B0_HandlerTypeDef* camera){
 }
 
 
+int HM01B0_Init(struct HM01B0_HandlerTypeDef* camera){
+
+	int err = 0;
+
+	err = HM01B0_PrepareDMA(camera);
+	if( err!= 0 ) return err;
+
+	err = HM01B0_PrepareSPI(camera);
+	if( err!= 0 ) return err;
+
+	err = HM01B0_EnableCam(camera);
+	if( err != 0 ) return err;
+
+
+
+	//Aspettiamo che VSYNC vada basso. Vuol dire che è iniziato il Vertical Blanking o ci siamo già
+	uint32_t start_time_us = camera->TIMER->CNT;
+	while( LL_GPIO_IsInputPinSet(camera->VSYNC_GPIO, camera->VSYNC_Pin) != 0 ){
+		MANAGE_TIMEOUT_TIMER(VSYNC_L_TIMEOUT_US, VSYNC_ERROR_TIMEOUT, start_time_us);
+	}
+
+
+	//Aspettiamo che VSYNC vada alto. Sta per iniziare la trasmissione della prima riga
+	start_time_us = camera->TIMER->CNT;
+	while( LL_GPIO_IsInputPinSet(camera->VSYNC_GPIO, camera->VSYNC_Pin) == 0 ){
+		MANAGE_TIMEOUT_TIMER(VSYNC_H_TIMEOUT_US, VSYNC_ERROR_TIMEOUT, start_time_us);
+	}
+
+
+	//Attiviamo lo Stream del DMA e la SPI poco prima che inizi la trasmissione della prima riga
+	LL_DMA_EnableStream(camera->DMA, camera->DMA_Stream);
+
+	LL_SPI_Enable(camera->SPI);
+
+	return err;
+
+}
 
 
 

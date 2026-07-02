@@ -110,21 +110,15 @@ int main(void)
   type_def_camera.DMA_Stream = LL_DMA_STREAM_2;
   type_def_camera.SPI = SPI1;
   type_def_camera.receiving_double_buffer = double_buffer;
+  type_def_camera.VSYNC_GPIO = GPIOE;
+  type_def_camera.VSYNC_Pin = LL_GPIO_PIN_1;
+  type_def_camera.TIMER = TIM2;
+
+  LL_TIM_EnableCounter(TIM2);
 
 
-  HM01B0_PrepareDMA(&type_def_camera);
-  HM01B0_PrepareSPI(&type_def_camera);
 
-
-  int res_enable_cam = HM01B0_EnableCam(&type_def_camera);
-
-  while(LL_GPIO_IsInputPinSet(GPIOE, LL_GPIO_PIN_1) == 0){};
-  while(LL_GPIO_IsInputPinSet(GPIOE, LL_GPIO_PIN_1) != 0){};
-
-
-  LL_DMA_EnableStream((&type_def_camera)->DMA, (&type_def_camera)->DMA_Stream);
-  LL_SPI_Enable((&type_def_camera)->SPI);
-
+  int res_init = HM01B0_Init(&type_def_camera);
 
 
   uint32_t contenuto_CR1_SPI1 = SPI1->CR1;
@@ -160,7 +154,7 @@ int main(void)
 
 
 
-  LL_TIM_EnableCounter(TIM2);
+
   //LL_EXTI_ClearFlag_0_31(LL_EXTI_LINE_1);
   //LL_EXTI_EnableIT_0_31(LL_EXTI_LINE_1);
 
