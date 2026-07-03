@@ -77,6 +77,7 @@ do { \
 #define REG_ANALOG_GAIN 			((uint16_t)(0x0205))
 #define REG_STATISTIC_CTRL			((uint16_t)(0x2000))
 #define REG_SW_RESET				((uint16_t)(0x0103))
+#define REG_ANA_REGISTER_17			((uint16_t)(0x3067))
 
 
 

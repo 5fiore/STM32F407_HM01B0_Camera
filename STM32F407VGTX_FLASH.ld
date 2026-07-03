@@ -46,7 +46,8 @@ _Min_Stack_Size = 0x400; /* required amount of stack */
 MEMORY
 {
   CCMRAM    (xrw)    : ORIGIN = 0x10000000,   LENGTH = 64K
-  RAM    (xrw)    : ORIGIN = 0x20000000,   LENGTH = 128K
+  RAM    (xrw)    : ORIGIN = 0x20000000,   LENGTH = 112K  
+  SRAM2		(xrw)	: ORIGIN = 0x2001C000, 		LENGTH = 16K
   FLASH    (rx)    : ORIGIN = 0x8000000,   LENGTH = 1024K
 }
 
@@ -204,6 +205,17 @@ SECTIONS
     libm.a ( * )
     libgcc.a ( * )
   }
+  
+  
+  /* Sezione corrispondente alla SRAM2 da 16kB, in cui andremo ad allocare il double_buffer per la ricezione delle righe del frame */
+  .sram2_data :			/* Nome che diamo alla "Output Section" */
+  {
+  . = ALIGN(4);			/* Nel linguaggio del Linker, il punto si chiama Location Counter. Rappresenta il puntatore all'indirizzo di memoria attuale che il linker sta valutando in quell'istante. ALIGN(4) ordina al linker di muovere il puntatore in avanti fino al prossimo indirizzo che sia un multiplo di 4 byte */					
+  *(.sram2_bss)			/* L'asterisco ordina al Linker di cercare all'interno di tutti i file oggetto (.o) generati dal compilatore. L'espressione (.sram2_bss) dice al Linker di prendere tutte le variabili trovate con questo attributo e metterle in questo punto della memoria. */
+  *(.sram2_bss*)		/* Serve per evitare problemi quando si alza il livello di ottimizzazione */
+  . = ALIGN(4);  
+  } >SRAM2				/* Fino ad adesso il Linker ha solo raggruppato le variabili. Con questo comando proietta fisicamente il cluster nello spazio di indirizzamento della Memory Map chiamato SRAM2 */ 
+  
 
   .ARM.attributes 0 : { *(.ARM.attributes) }
 }

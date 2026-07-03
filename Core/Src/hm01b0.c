@@ -403,6 +403,13 @@ int HM01B0_EnableCam(struct HM01B0_HandlerTypeDef* camera){
 	 */
 
 
+/*
+	//Impostiamo la modalità MCLK
+	err = HM01B0_SetBit(camera, REG_ANA_REGISTER_17, 0);
+	if( err != 0 ) return err;
+*/
+
+
 	//Configuriamo il Clock Divider del sistema della camera a /8, settando [1:0] del registro OSC_CLK_DIV a '00'
 	err = HM01B0_ResetBit(camera, REG_OSC_CLK_DIV, 0);
 	if( err != 0 ) return err;
@@ -410,7 +417,12 @@ int HM01B0_EnableCam(struct HM01B0_HandlerTypeDef* camera){
 	err = HM01B0_ResetBit(camera, REG_OSC_CLK_DIV, 1);
 	if( err != 0 ) return err;
 
-	//Il Clock Divider dei registri è già settato correttamente di default.
+	//Configuriamo il Clock Divider dei registri della camera a /1, settando [3:2] del registro OSC_CLK_DIV a '10'
+	err = HM01B0_ResetBit(camera, REG_OSC_CLK_DIV, 2);
+	if( err != 0 ) return err;
+
+	err = HM01B0_SetBit(camera, REG_OSC_CLK_DIV, 3);
+	if( err != 0 ) return err;
 
 
 	//Attiviamo la trasmissione seriale, settando il bit 5 del registro BIT_CONTROL
@@ -420,6 +432,7 @@ int HM01B0_EnableCam(struct HM01B0_HandlerTypeDef* camera){
 	//Disattiviamo l'interfaccia di trasmissione a 4-bit, resettando il bit 6 del registro BIT_CONTROL
 	err = HM01B0_ResetBit(camera, REG_BIT_CONTROL, 6);
 	if( err != 0 ) return err;
+
 
 	//Attiviamo il Gated Clock
 	err = HM01B0_SetBit(camera, REG_OSC_CLK_DIV, 5);

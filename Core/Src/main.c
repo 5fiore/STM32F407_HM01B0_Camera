@@ -49,8 +49,7 @@
 /* USER CODE BEGIN PV */
 struct HM01B0_HandlerTypeDef type_def_camera;
 
-volatile uint8_t double_buffer[RECEIVED_PIXELS_PER_ROW*2];
-volatile uint8_t next_double_buffer[326*2];
+volatile uint8_t double_buffer[RECEIVED_PIXELS_PER_ROW*2] __attribute__((section(".sram2_bss")));
 
 /* USER CODE END PV */
 
