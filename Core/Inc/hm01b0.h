@@ -90,7 +90,9 @@ int HM01B0_EnableCam(struct HM01B0_HandlerTypeDef* camera);
 int HM01B0_EnableTestPatternMode(struct HM01B0_HandlerTypeDef* camera);
 int HM01B0_PrepareDMA(struct HM01B0_HandlerTypeDef* camera);
 int HM01B0_PrepareSPI(struct HM01B0_HandlerTypeDef* camera);
+int HM01B0_PrepareEXTI(struct HM01B0_HandlerTypeDef* camera);
 int HM01B0_Init(struct HM01B0_HandlerTypeDef* camera);
+
 
 
 

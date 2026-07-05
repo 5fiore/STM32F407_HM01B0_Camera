@@ -50,7 +50,6 @@ volatile uint32_t freezed_counter_rows_per_frame = 0;
 
 volatile uint16_t spi_vector[64];
 volatile int index_spi = 0;
-volatile int counter_tc = 0;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -74,6 +73,8 @@ extern volatile uint8_t double_buffer[RECEIVED_PIXELS_PER_ROW*2] __attribute__((
 extern volatile uint8_t buffer_A[RESOLUTION_TRANSMITTED] __attribute__((section(".sram1_bss")));
 extern volatile uint8_t buffer_B[RESOLUTION_TRANSMITTED] __attribute__((section(".sram1_bss")));
 extern volatile uint8_t buffer_C[RESOLUTION_TRANSMITTED] __attribute__((section(".sram1_bss")));
+
+extern volatile uint16_t counter_received_rows;
 /* USER CODE END EV */
 
 /******************************************************************************/
@@ -226,6 +227,8 @@ void EXTI1_IRQHandler(void)
   {
     LL_EXTI_ClearFlag_0_31(LL_EXTI_LINE_1);
     /* USER CODE BEGIN LL_EXTI_LINE_1 */
+
+
     current_time_us = TIM2->CNT;
 
     if( (current_time_us - tick_VSYNC[1]) > THRESHOLD_TIMER_VSYNC){
@@ -236,7 +239,13 @@ void EXTI1_IRQHandler(void)
 
 		freezed_counter_rows_per_frame = counter_rows_per_frame;
 		counter_rows_per_frame = 0;
+		counter_received_rows = 0;
     }
+
+
+
+
+
 
     /* USER CODE END LL_EXTI_LINE_1 */
   }
@@ -295,8 +304,16 @@ void SPI1_IRQHandler(void)
 void DMA2_Stream2_IRQHandler(void)
 {
   /* USER CODE BEGIN DMA2_Stream2_IRQn 0 */
+	counter_received_rows++;
 
-	counter_tc++;
+	if(LL_DMA_IsActiveFlag_HT2(DMA2)){
+		LL_DMA_ClearFlag_HT2(DMA2);
+
+	} else {
+		LL_DMA_ClearFlag_TC2(DMA2);
+	}
+
+
 
 
   /* USER CODE END DMA2_Stream2_IRQn 0 */

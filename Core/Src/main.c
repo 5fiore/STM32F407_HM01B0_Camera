@@ -56,6 +56,8 @@ extern volatile uint8_t buffer_A[RESOLUTION_TRANSMITTED] __attribute__((section(
 extern volatile uint8_t buffer_B[RESOLUTION_TRANSMITTED] __attribute__((section(".sram1_bss")));
 extern volatile uint8_t buffer_C[RESOLUTION_TRANSMITTED] __attribute__((section(".sram1_bss")));
 
+extern volatile uint16_t counter_received_rows;
+
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -105,7 +107,8 @@ int main(void)
   /* USER CODE BEGIN 2 */
   //per disattivare gli interrupt sulla Line1 durante la configurazione dei registri della camera, così che il
   //debug sia lineare e non debba entrare a ripetizioni nel relativo Handler
-  LL_EXTI_DisableIT_0_31(LL_EXTI_LINE_1);
+
+
   LL_EXTI_DisableIT_0_31(LL_EXTI_LINE_2);
 
   type_def_camera.I2C = I2C1;
@@ -155,14 +158,11 @@ int main(void)
   int res_lett_3060 = HM01B0_Read_Reg(&type_def_camera, REG_OSC_CLK_DIV, &contenuto_3060);
 
 
+  buffer_A[0] = 1;
 
 
-
-  //LL_EXTI_ClearFlag_0_31(LL_EXTI_LINE_1);
-  //LL_EXTI_EnableIT_0_31(LL_EXTI_LINE_1);
-
-  //LL_EXTI_ClearFlag_0_31(LL_EXTI_LINE_2);
-  //LL_EXTI_EnableIT_0_31(LL_EXTI_LINE_2);
+  LL_EXTI_ClearFlag_0_31(LL_EXTI_LINE_2);
+  LL_EXTI_EnableIT_0_31(LL_EXTI_LINE_2);
 
 
   /* USER CODE END 2 */

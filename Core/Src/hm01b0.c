@@ -12,7 +12,7 @@ volatile uint8_t buffer_A[RESOLUTION_TRANSMITTED] __attribute__((section(".sram1
 volatile uint8_t buffer_B[RESOLUTION_TRANSMITTED] __attribute__((section(".sram1_bss")));
 volatile uint8_t buffer_C[RESOLUTION_TRANSMITTED] __attribute__((section(".sram1_bss")));
 
-
+volatile uint16_t counter_received_rows = 0;
 
 
 const struct sensor_reg hm01b0_324x324[] = {
@@ -539,8 +539,8 @@ int HM01B0_PrepareDMA(struct HM01B0_HandlerTypeDef* camera){
 
 	//Attiviamo gli interrupt desiderati
 
-	//LL_DMA_EnableIT_HT(camera->DMA, camera->DMA_Stream);
-	//LL_DMA_EnableIT_TC(camera->DMA, camera->DMA_Stream);
+	LL_DMA_EnableIT_HT(camera->DMA, camera->DMA_Stream);
+	LL_DMA_EnableIT_TC(camera->DMA, camera->DMA_Stream);
 	//LL_DMA_EnableIT_TE(camera->DMA, camera->DMA_Stream);
 	//LL_DMA_EnableIT_DME(camera->DMA, camera->DMA_Stream);
 	//LL_DMA_EnableIT_FE(camera->DMA, camera->DMA_Stream);
@@ -603,15 +603,31 @@ int HM01B0_PrepareSPI(struct HM01B0_HandlerTypeDef* camera){
 }
 
 
+int HM01B0_PrepareEXTI(struct HM01B0_HandlerTypeDef* camera){
+
+	LL_EXTI_DisableIT_0_31(camera->VSYNC_Pin);
+
+	LL_EXTI_ClearFlag_0_31(camera->VSYNC_Pin);
+
+	counter_received_rows = 0;
+
+	return PREPARATION_OK;
+
+}
+
+
 int HM01B0_Init(struct HM01B0_HandlerTypeDef* camera){
 
 	int err = 0;
 
 	err = HM01B0_PrepareDMA(camera);
-	if( err!= 0 ) return err;
+	if( err != 0 ) return err;
 
 	err = HM01B0_PrepareSPI(camera);
-	if( err!= 0 ) return err;
+	if( err != 0 ) return err;
+
+	err = HM01B0_PrepareEXTI(camera);
+	if( err != 0 ) return err;
 
 	err = HM01B0_EnableCam(camera);
 	if( err != 0 ) return err;
@@ -635,10 +651,15 @@ int HM01B0_Init(struct HM01B0_HandlerTypeDef* camera){
 
 
 
-	//Attiviamo lo Stream del DMA e la SPI poco prima che inizi la trasmissione della prima riga
+	//Attiviamo l'EXTI, lo Stream del DMA e la SPI prima che inizi la trasmissione della prima riga
+	LL_EXTI_EnableIT_0_31(camera->VSYNC_Pin);
+
 	LL_DMA_EnableStream(camera->DMA, camera->DMA_Stream);
 
 	LL_SPI_Enable(camera->SPI);
+
+
+
 
 	return err;
 
