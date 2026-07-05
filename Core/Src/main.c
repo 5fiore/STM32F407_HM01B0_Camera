@@ -49,7 +49,12 @@
 /* USER CODE BEGIN PV */
 struct HM01B0_HandlerTypeDef type_def_camera;
 
-volatile uint8_t double_buffer[RECEIVED_PIXELS_PER_ROW*2] __attribute__((section(".sram2_bss")));
+extern volatile uint8_t double_buffer[RECEIVED_PIXELS_PER_ROW*2] __attribute__((section(".sram2_bss")));
+
+
+extern volatile uint8_t buffer_A[RESOLUTION_TRANSMITTED] __attribute__((section(".sram1_bss")));
+extern volatile uint8_t buffer_B[RESOLUTION_TRANSMITTED] __attribute__((section(".sram1_bss")));
+extern volatile uint8_t buffer_C[RESOLUTION_TRANSMITTED] __attribute__((section(".sram1_bss")));
 
 /* USER CODE END PV */
 
@@ -148,7 +153,6 @@ int main(void)
 
   uint8_t contenuto_3060;	//REG_OSC_CLK_DIV
   int res_lett_3060 = HM01B0_Read_Reg(&type_def_camera, REG_OSC_CLK_DIV, &contenuto_3060);
-
 
 
 

@@ -66,8 +66,14 @@ volatile int counter_tc = 0;
 /* External variables --------------------------------------------------------*/
 
 /* USER CODE BEGIN EV */
-extern volatile uint8_t next_double_buffer[324*2];
 extern struct HM01B0_HandlerTypeDef type_def_camera;
+
+
+extern volatile uint8_t double_buffer[RECEIVED_PIXELS_PER_ROW*2] __attribute__((section(".sram2_bss")));
+
+extern volatile uint8_t buffer_A[RESOLUTION_TRANSMITTED] __attribute__((section(".sram1_bss")));
+extern volatile uint8_t buffer_B[RESOLUTION_TRANSMITTED] __attribute__((section(".sram1_bss")));
+extern volatile uint8_t buffer_C[RESOLUTION_TRANSMITTED] __attribute__((section(".sram1_bss")));
 /* USER CODE END EV */
 
 /******************************************************************************/

@@ -6,6 +6,13 @@
  */
 #include "hm01b0.h"
 
+volatile uint8_t double_buffer[RECEIVED_PIXELS_PER_ROW*2] __attribute__((section(".sram2_bss")));
+
+volatile uint8_t buffer_A[RESOLUTION_TRANSMITTED] __attribute__((section(".sram1_bss")));
+volatile uint8_t buffer_B[RESOLUTION_TRANSMITTED] __attribute__((section(".sram1_bss")));
+volatile uint8_t buffer_C[RESOLUTION_TRANSMITTED] __attribute__((section(".sram1_bss")));
+
+
 
 
 const struct sensor_reg hm01b0_324x324[] = {
@@ -188,7 +195,7 @@ int HM01B0_Read_Reg(struct HM01B0_HandlerTypeDef* camera, uint16_t reg, uint8_t*
 
 
 
-	// Inviamo l'indirizzo a 7-bit dello Slave seguito da un bit di Write
+	// Inviamo l'indirizzo a 7-bit dello Slave seguito da un bit di Read
 	LL_I2C_TransmitData8(camera->I2C, (uint8_t)((camera->camera_address)<<1)| I2C_REQUEST_READ);
 
 	//Aspettiamo (con un Timeout) fino a che il flag ADDR non è alto. Informa se lo Slave ha trasmesso l'Acknoledgement.
@@ -310,7 +317,7 @@ int HM01B0_Write_Reg(struct HM01B0_HandlerTypeDef* camera, uint16_t reg, uint8_t
 	//Generiamo la Stop Condition
 	LL_I2C_GenerateStopCondition(camera->I2C);
 
-	//Aspettiamo che i'interfaccia I2C sia libera.
+	//Aspettiamo che l'interfaccia I2C sia libera.
 	start_time = HAL_GetTick();
 	while(LL_I2C_IsActiveFlag_BUSY(camera->I2C)){
 		I2C_MANAGE_TIMEOUT(camera->I2C, I2C_TIMEOUT_BUSY, I2C_ERROR_TIMEOUT_BUSY, start_time);
@@ -371,7 +378,7 @@ int HM01B0_ResetBit(struct HM01B0_HandlerTypeDef* camera, uint16_t reg, int bit_
 
 	if(err != 0) return err;
 
-	data = data & ~(uint8_t)( 1 << (bit_number) );	//Prendiamo il dato letto dal registro e ci facciamo l'OR Bit-Wise in base al bit che vogliamo settare
+	data = data & ~(uint8_t)( 1 << (bit_number) );	//Prendiamo il dato letto dal registro e ci facciamo l'AND Bit-Wise in base al bit che vogliamo settare
 
 	err = HM01B0_Write_Reg(camera, (uint16_t) reg, (uint8_t) data);
 
@@ -611,18 +618,21 @@ int HM01B0_Init(struct HM01B0_HandlerTypeDef* camera){
 
 
 
-	//Aspettiamo che VSYNC vada basso. Vuol dire che è iniziato il Vertical Blanking o ci siamo già
+	//Aspettiamo che VSYNC vada alto. Sta per iniziare la trasmissione della prima riga
 	uint32_t start_time_us = camera->TIMER->CNT;
+	while( LL_GPIO_IsInputPinSet(camera->VSYNC_GPIO, camera->VSYNC_Pin) == 0 ){
+		MANAGE_TIMEOUT_TIMER(VSYNC_H_TIMEOUT_US, VSYNC_ERROR_TIMEOUT, start_time_us);
+	}
+
+
+	//Aspettiamo che VSYNC vada basso. Vuol dire che è iniziato il Vertical Blanking o ci siamo già
+	start_time_us = camera->TIMER->CNT;
 	while( LL_GPIO_IsInputPinSet(camera->VSYNC_GPIO, camera->VSYNC_Pin) != 0 ){
 		MANAGE_TIMEOUT_TIMER(VSYNC_L_TIMEOUT_US, VSYNC_ERROR_TIMEOUT, start_time_us);
 	}
 
 
-	//Aspettiamo che VSYNC vada alto. Sta per iniziare la trasmissione della prima riga
-	start_time_us = camera->TIMER->CNT;
-	while( LL_GPIO_IsInputPinSet(camera->VSYNC_GPIO, camera->VSYNC_Pin) == 0 ){
-		MANAGE_TIMEOUT_TIMER(VSYNC_H_TIMEOUT_US, VSYNC_ERROR_TIMEOUT, start_time_us);
-	}
+
 
 
 	//Attiviamo lo Stream del DMA e la SPI poco prima che inizi la trasmissione della prima riga

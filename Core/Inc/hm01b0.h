@@ -168,4 +168,7 @@ do { \
 
 
 
+#define RESOLUTION_TRANSMITTED		(96*96)
+
+
 #endif /* INC_HM01B0_H_ */

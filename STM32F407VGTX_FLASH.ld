@@ -37,7 +37,7 @@
 ENTRY(Reset_Handler)
 
 /* Highest address of the user mode stack */
-_estack = ORIGIN(RAM) + LENGTH(RAM); /* end of "RAM" Ram type memory */
+_estack = ORIGIN(SRAM1) + LENGTH(SRAM1); /* end of "RAM" Ram type memory */
 
 _Min_Heap_Size = 0x200; /* required amount of heap */
 _Min_Stack_Size = 0x400; /* required amount of stack */
@@ -46,7 +46,7 @@ _Min_Stack_Size = 0x400; /* required amount of stack */
 MEMORY
 {
   CCMRAM    (xrw)    : ORIGIN = 0x10000000,   LENGTH = 64K
-  RAM    (xrw)    : ORIGIN = 0x20000000,   LENGTH = 112K  
+  SRAM1    (xrw)    : ORIGIN = 0x20000000,   LENGTH = 112K  
   SRAM2		(xrw)	: ORIGIN = 0x2001C000, 		LENGTH = 16K
   FLASH    (rx)    : ORIGIN = 0x8000000,   LENGTH = 1024K
 }
@@ -150,7 +150,7 @@ SECTIONS
     . = ALIGN(4);
     _edata = .;        /* define a global symbol at data end */
 
-  } >RAM AT> FLASH
+  } >SRAM1 AT> FLASH
 
   _siccmram = LOADADDR(.ccmram);
 
@@ -185,7 +185,7 @@ SECTIONS
     . = ALIGN(4);
     _ebss = .;         /* define a global symbol at bss end */
     __bss_end__ = _ebss;
-  } >RAM
+  } >SRAM1
 
   /* User_heap_stack section, used to check that there is enough "RAM" Ram  type memory left */
   ._user_heap_stack :
@@ -196,7 +196,7 @@ SECTIONS
     . = . + _Min_Heap_Size;
     . = . + _Min_Stack_Size;
     . = ALIGN(8);
-  } >RAM
+  } >SRAM1
 
   /* Remove information from the compiler libraries */
   /DISCARD/ :
@@ -210,12 +210,21 @@ SECTIONS
   /* Sezione corrispondente alla SRAM2 da 16kB, in cui andremo ad allocare il double_buffer per la ricezione delle righe del frame */
   .sram2_data :			/* Nome che diamo alla "Output Section" */
   {
-  . = ALIGN(4);			/* Nel linguaggio del Linker, il punto si chiama Location Counter. Rappresenta il puntatore all'indirizzo di memoria attuale che il linker sta valutando in quell'istante. ALIGN(4) ordina al linker di muovere il puntatore in avanti fino al prossimo indirizzo che sia un multiplo di 4 byte */					
-  *(.sram2_bss)			/* L'asterisco ordina al Linker di cercare all'interno di tutti i file oggetto (.o) generati dal compilatore. L'espressione (.sram2_bss) dice al Linker di prendere tutte le variabili trovate con questo attributo e metterle in questo punto della memoria. */
-  *(.sram2_bss*)		/* Serve per evitare problemi quando si alza il livello di ottimizzazione */
-  . = ALIGN(4);  
+  	. = ALIGN(4);			/* Nel linguaggio del Linker, il punto si chiama Location Counter. Rappresenta il puntatore all'indirizzo di memoria attuale che il Linker sta valutando in quell'istante. ALIGN(4) ordina al linker di muovere il puntatore in avanti fino al prossimo indirizzo che sia un multiplo di 4 byte */					
+  	*(.sram2_bss)			/* L'asterisco ordina al Linker di cercare all'interno di tutti i file oggetto (.o) generati dal compilatore. L'espressione (.sram2_bss) dice al Linker di prendere tutte le variabili trovate con questo attributo e metterle in questo punto della memoria. */
+  	*(.sram2_bss*)		/* Serve per evitare problemi quando si alza il livello di ottimizzazione */
+  	. = ALIGN(4);  
   } >SRAM2				/* Fino ad adesso il Linker ha solo raggruppato le variabili. Con questo comando proietta fisicamente il cluster nello spazio di indirizzamento della Memory Map chiamato SRAM2 */ 
   
+  
+  .sram1_data :
+  {
+  	. = ALIGN(4);
+  	*(.sram1_bss)
+  	*(.sram1_bss*)
+  	. = ALIGN(4);
+  }	>SRAM1
+
 
   .ARM.attributes 0 : { *(.ARM.attributes) }
 }
