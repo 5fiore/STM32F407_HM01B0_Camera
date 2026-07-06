@@ -76,8 +76,12 @@ extern volatile uint8_t buffer_C[RESOLUTION_TRANSMITTED] __attribute__((section(
 
 extern volatile uint16_t counter_received_rows;
 
-extern volatile uint16_t x;
-extern volatile uint16_t i;
+
+
+extern volatile uint16_t pixel_out;
+
+extern volatile uint8_t toggle_rows;
+
 /* USER CODE END EV */
 
 /******************************************************************************/
@@ -242,7 +246,12 @@ void EXTI1_IRQHandler(void)
 
 		freezed_counter_rows_per_frame = counter_rows_per_frame;
 		counter_rows_per_frame = 0;
+
+
 		counter_received_rows = 0;
+		pixel_out = 0;
+		toggle_rows = 0;
+
     }
 
 
@@ -312,14 +321,20 @@ void DMA2_Stream2_IRQHandler(void)
 	if(LL_DMA_IsActiveFlag_TC2(DMA2)){
 		LL_DMA_ClearFlag_TC2(DMA2);
 
-		if( (66 < counter_received_rows) && (counter_received_rows < 260) ){
+		if( (CROP_START_Y < counter_received_rows) && (counter_received_rows < CROP_END_Y) ){
 
-			for( x = ((x+1)%2 + 68); x < 260; x += 2 ){
+			//Decidiamo se salvare gli indici pari o dispari
+			uint16_t start_pixel = CROP_START_X + 1 + toggle_rows;
 
-				buffer_A[i++] = double_buffer[RECEIVED_PIXELS_PER_ROW + x];
+			for( int x = start_pixel; x < CROP_END_X; x += 2 ){
+
+				buffer_A[pixel_out++] = double_buffer[RECEIVED_PIXELS_PER_ROW + x];		//Salviamo nel buffer di trasmissione il pixel della seconda riga del buffer di ricezione
 			}
 
-		} else i = 0;
+			toggle_rows = ( toggle_rows == 0 ) ? 1 : 0;
+
+		} else pixel_out = 0;			//Dopo aver popolato tutto il buffer di trasmissione, azzeriamo l'indice relativo
+
 
 
 	} else if(LL_DMA_IsActiveFlag_HT2(DMA2)){

@@ -172,5 +172,11 @@ do { \
 
 #define RESOLUTION_TRANSMITTED		(96*96)
 
+#define CROP_START_X				(68-1)			//Partiremo da double_buffer[68], se riga di indici pari, oppure double_buffer[69], se riga di indici dispari
+#define CROP_END_X					260				//Termineremo con double_buffer[258], se riga di indici pari, oppure double_buffer[259], se riga di indici dispari
+
+#define CROP_START_Y				66				//Partiremo da counter_received_rows = 68
+#define CROP_END_Y					260				//Termineremo con counter_received_rows = 258
+
 
 #endif /* INC_HM01B0_H_ */

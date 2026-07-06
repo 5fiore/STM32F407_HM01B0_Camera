@@ -14,8 +14,10 @@ volatile uint8_t buffer_C[RESOLUTION_TRANSMITTED] __attribute__((section(".sram1
 
 volatile uint16_t counter_received_rows = 0;
 
-volatile uint16_t x = 1;		//Rappresenta l'indice del pixel ricevuto
-volatile uint16_t i = 0; 		//Rappresenta l'indice del pixel tra trasmettere
+
+volatile uint16_t pixel_out = 0; 		//Rappresenta l'indice del pixel tra trasmettere
+
+volatile uint8_t toggle_rows = 0;	// 0 = indici pari, 1 = indici dispari
 
 
 const struct sensor_reg hm01b0_324x324[] = {
