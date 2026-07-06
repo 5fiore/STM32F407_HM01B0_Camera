@@ -14,6 +14,9 @@ volatile uint8_t buffer_C[RESOLUTION_TRANSMITTED] __attribute__((section(".sram1
 
 volatile uint16_t counter_received_rows = 0;
 
+volatile uint16_t x = 1;		//Rappresenta l'indice del pixel ricevuto
+volatile uint16_t i = 0; 		//Rappresenta l'indice del pixel tra trasmettere
+
 
 const struct sensor_reg hm01b0_324x324[] = {
     {0x0103, 0x0},
@@ -651,7 +654,7 @@ int HM01B0_Init(struct HM01B0_HandlerTypeDef* camera){
 
 
 
-	//Attiviamo l'EXTI, lo Stream del DMA e la SPI prima che inizi la trasmissione della prima riga
+	//Attiviamo l'interrupt EXTI, lo Stream del DMA e la SPI prima che inizi la trasmissione della prima riga
 	LL_EXTI_EnableIT_0_31(camera->VSYNC_Pin);
 
 	LL_DMA_EnableStream(camera->DMA, camera->DMA_Stream);

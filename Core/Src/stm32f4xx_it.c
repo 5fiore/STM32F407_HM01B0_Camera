@@ -75,6 +75,9 @@ extern volatile uint8_t buffer_B[RESOLUTION_TRANSMITTED] __attribute__((section(
 extern volatile uint8_t buffer_C[RESOLUTION_TRANSMITTED] __attribute__((section(".sram1_bss")));
 
 extern volatile uint16_t counter_received_rows;
+
+extern volatile uint16_t x;
+extern volatile uint16_t i;
 /* USER CODE END EV */
 
 /******************************************************************************/
@@ -306,11 +309,21 @@ void DMA2_Stream2_IRQHandler(void)
   /* USER CODE BEGIN DMA2_Stream2_IRQn 0 */
 	counter_received_rows++;
 
-	if(LL_DMA_IsActiveFlag_HT2(DMA2)){
-		LL_DMA_ClearFlag_HT2(DMA2);
-
-	} else {
+	if(LL_DMA_IsActiveFlag_TC2(DMA2)){
 		LL_DMA_ClearFlag_TC2(DMA2);
+
+		if( (66 < counter_received_rows) && (counter_received_rows < 260) ){
+
+			for( x = ((x+1)%2 + 68); x < 260; x += 2 ){
+
+				buffer_A[i++] = double_buffer[RECEIVED_PIXELS_PER_ROW + x];
+			}
+
+		} else i = 0;
+
+
+	} else if(LL_DMA_IsActiveFlag_HT2(DMA2)){
+		LL_DMA_ClearFlag_HT2(DMA2);
 	}
 
 
