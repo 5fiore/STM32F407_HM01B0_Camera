@@ -70,9 +70,9 @@ extern struct HM01B0_HandlerTypeDef type_def_camera;
 
 extern volatile uint8_t double_buffer[RECEIVED_PIXELS_PER_ROW*2] __attribute__((section(".sram2_bss")));
 
-extern volatile uint8_t buffer_A[RESOLUTION_TRANSMITTED] __attribute__((section(".sram1_bss")));
-extern volatile uint8_t buffer_B[RESOLUTION_TRANSMITTED] __attribute__((section(".sram1_bss")));
-extern volatile uint8_t buffer_C[RESOLUTION_TRANSMITTED] __attribute__((section(".sram1_bss")));
+extern volatile uint8_t buffer_A[BYTES_PER_HEADER + RESOLUTION_TRANSMITTED] __attribute__((section(".sram1_bss")));
+extern volatile uint8_t buffer_B[BYTES_PER_HEADER + RESOLUTION_TRANSMITTED] __attribute__((section(".sram1_bss")));
+extern volatile uint8_t buffer_C[BYTES_PER_HEADER + RESOLUTION_TRANSMITTED] __attribute__((section(".sram1_bss")));
 
 extern volatile uint16_t counter_received_rows;
 
@@ -86,6 +86,8 @@ extern volatile uint8_t toggle_rows;
 extern volatile uint8_t* buffer_TX;
 extern volatile uint8_t* buffer_RX;
 extern volatile uint8_t* buffer_READY;
+
+extern struct HM01B0_HandlerTypeDef type_def_camera;
 
 /* USER CODE END EV */
 
@@ -316,6 +318,19 @@ void SPI1_IRQHandler(void)
 }
 
 /**
+  * @brief This function handles USART1 global interrupt.
+  */
+void USART1_IRQHandler(void)
+{
+  /* USER CODE BEGIN USART1_IRQn 0 */
+
+  /* USER CODE END USART1_IRQn 0 */
+  /* USER CODE BEGIN USART1_IRQn 1 */
+
+  /* USER CODE END USART1_IRQn 1 */
+}
+
+/**
   * @brief This function handles DMA2 stream2 global interrupt.
   */
 void DMA2_Stream2_IRQHandler(void)
@@ -333,7 +348,7 @@ void DMA2_Stream2_IRQHandler(void)
 
 			for( int x = start_pixel; x < CROP_END_X; x += 2 ){
 
-				buffer_RX[pixel_out++] = double_buffer[RECEIVED_PIXELS_PER_ROW + x];		//Salviamo nel buffer di trasmissione il pixel della seconda riga del buffer di ricezione
+				buffer_RX[(BYTES_PER_HEADER + pixel_out++)] = double_buffer[RECEIVED_PIXELS_PER_ROW + x];		//Salviamo nel buffer di trasmissione il pixel della seconda riga del buffer di ricezione
 			}
 
 			toggle_rows = ( toggle_rows == 0 ) ? 1 : 0;
@@ -359,6 +374,26 @@ void DMA2_Stream2_IRQHandler(void)
   /* USER CODE BEGIN DMA2_Stream2_IRQn 1 */
 
   /* USER CODE END DMA2_Stream2_IRQn 1 */
+}
+
+/**
+  * @brief This function handles DMA2 stream7 global interrupt.
+  */
+void DMA2_Stream7_IRQHandler(void)
+{
+  /* USER CODE BEGIN DMA2_Stream7_IRQn 0 */
+	if(LL_DMA_IsActiveFlag_TC7(DMA2)){
+		LL_DMA_ClearFlag_TC7(DMA2);
+
+		buffer_TX = buffer_READY;
+
+		HM01B0_UpdateTransmittingDMA(&type_def_camera);
+	}
+
+  /* USER CODE END DMA2_Stream7_IRQn 0 */
+  /* USER CODE BEGIN DMA2_Stream7_IRQn 1 */
+
+  /* USER CODE END DMA2_Stream7_IRQn 1 */
 }
 
 /* USER CODE BEGIN 1 */

@@ -22,6 +22,7 @@
 #include "i2c.h"
 #include "spi.h"
 #include "tim.h"
+#include "usart.h"
 #include "gpio.h"
 
 /* Private includes ----------------------------------------------------------*/
@@ -52,9 +53,9 @@ struct HM01B0_HandlerTypeDef type_def_camera;
 extern volatile uint8_t double_buffer[RECEIVED_PIXELS_PER_ROW*2] __attribute__((section(".sram2_bss")));
 
 
-extern volatile uint8_t buffer_A[RESOLUTION_TRANSMITTED] __attribute__((section(".sram1_bss")));
-extern volatile uint8_t buffer_B[RESOLUTION_TRANSMITTED] __attribute__((section(".sram1_bss")));
-extern volatile uint8_t buffer_C[RESOLUTION_TRANSMITTED] __attribute__((section(".sram1_bss")));
+extern volatile uint8_t buffer_A[BYTES_PER_HEADER + RESOLUTION_TRANSMITTED] __attribute__((section(".sram1_bss")));
+extern volatile uint8_t buffer_B[BYTES_PER_HEADER + RESOLUTION_TRANSMITTED] __attribute__((section(".sram1_bss")));
+extern volatile uint8_t buffer_C[BYTES_PER_HEADER + RESOLUTION_TRANSMITTED] __attribute__((section(".sram1_bss")));
 
 extern volatile uint16_t counter_received_rows;
 
@@ -104,6 +105,7 @@ int main(void)
   MX_I2C1_Init();
   MX_TIM2_Init();
   MX_SPI1_Init();
+  MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
   //per disattivare gli interrupt sulla Line1 durante la configurazione dei registri della camera, così che il
   //debug sia lineare e non debba entrare a ripetizioni nel relativo Handler
@@ -114,18 +116,23 @@ int main(void)
   type_def_camera.I2C = I2C1;
   type_def_camera.camera_address = 0x24;
   type_def_camera.DMA = DMA2;
-  type_def_camera.DMA_Stream = LL_DMA_STREAM_2;
+  type_def_camera.DMA_ReceivingStream = LL_DMA_STREAM_2;
   type_def_camera.SPI = SPI1;
   type_def_camera.receiving_double_buffer = double_buffer;
   type_def_camera.VSYNC_GPIO = GPIOE;
   type_def_camera.VSYNC_Pin = LL_GPIO_PIN_1;
   type_def_camera.TIMER = TIM2;
+  type_def_camera.DMA_TransmittingStream = LL_DMA_STREAM_7;
+  type_def_camera.UART = USART1;
+  type_def_camera.header = (uint16_t) 0xAA55;
 
   LL_TIM_EnableCounter(TIM2);
 
 
 
-  int res_init = HM01B0_Init(&type_def_camera);
+  int res_receive_init = HM01B0_ReceiveInit(&type_def_camera);
+
+  int res_transmit_init = HM01B0_TransmitInit(&type_def_camera);
 
 
   uint32_t contenuto_CR1_SPI1 = SPI1->CR1;
@@ -157,8 +164,6 @@ int main(void)
   uint8_t contenuto_3060;	//REG_OSC_CLK_DIV
   int res_lett_3060 = HM01B0_Read_Reg(&type_def_camera, REG_OSC_CLK_DIV, &contenuto_3060);
 
-
-  buffer_A[0] = 1;
 
 
   LL_EXTI_ClearFlag_0_31(LL_EXTI_LINE_2);

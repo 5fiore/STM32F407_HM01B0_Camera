@@ -21,12 +21,15 @@ struct HM01B0_HandlerTypeDef{
 	I2C_TypeDef* I2C;
 	uint8_t camera_address;							//Indirizzo I2C della camera
 	DMA_TypeDef* DMA;
-	uint32_t DMA_Stream;
+	uint32_t DMA_ReceivingStream;
 	SPI_TypeDef* SPI;
 	volatile uint8_t* receiving_double_buffer;		//Double-Buffer in RAM dove il DMA scrive i pixel ricevuti dalla SPI
 	GPIO_TypeDef* VSYNC_GPIO;						//Porta GPIO a cui colleghiamo VSYNC
 	uint32_t VSYNC_Pin;								//Pin a cui colleghiamo VSYNC
 	TIM_TypeDef* TIMER;								//Per implementare i Timeout con Timer. Va implementato a 1MHz, così che conti i us
+	uint32_t DMA_TransmittingStream;
+	USART_TypeDef* UART;
+	uint16_t header;
 };
 
 #define I2C_REQUEST_WRITE			0x00
@@ -88,12 +91,14 @@ int HM01B0_SetBit(struct HM01B0_HandlerTypeDef* camera, uint16_t reg, int bit_nu
 int HM01B0_ResetBit(struct HM01B0_HandlerTypeDef* camera, uint16_t reg, int bit_number);
 int HM01B0_EnableCam(struct HM01B0_HandlerTypeDef* camera);
 int HM01B0_EnableTestPatternMode(struct HM01B0_HandlerTypeDef* camera);
-int HM01B0_PrepareDMA(struct HM01B0_HandlerTypeDef* camera);
+int HM01B0_PrepareReceivingDMA(struct HM01B0_HandlerTypeDef* camera);
 int HM01B0_PrepareSPI(struct HM01B0_HandlerTypeDef* camera);
 int HM01B0_PrepareEXTI(struct HM01B0_HandlerTypeDef* camera);
-int HM01B0_Init(struct HM01B0_HandlerTypeDef* camera);
+int HM01B0_ReceiveInit(struct HM01B0_HandlerTypeDef* camera);
 volatile uint8_t* HM01B0_WhoIsFree();
-
+int HM01B0_PrepareTransmittingDMA(struct HM01B0_HandlerTypeDef* camera);
+int HM01B0_TransmitInit(struct HM01B0_HandlerTypeDef* camera);
+int HM01B0_UpdateTransmittingDMA(struct HM01B0_HandlerTypeDef* camera);
 
 
 
@@ -151,6 +156,7 @@ do { \
 #define VSYNC_H_TIMEOUT_US			1000000
 #define VSYNC_L_TIMEOUT_US			1000000
 
+
 //Implementazione del Timeout tramite Timer
 #define MANAGE_TIMEOUT_TIMER(TIMEOUT_US, ERROR_TIMEOUT, start_time_us)	\
 do { \
@@ -178,6 +184,16 @@ do { \
 
 #define CROP_START_Y				66				//Partiremo da counter_received_rows = 68
 #define CROP_END_Y					260				//Termineremo con counter_received_rows = 258
+
+
+
+#define UART_TIMEOUT_US				1000
+#define UART_ERROR_TIMEOUT			-10
+#define BUFFER_READY_TIMEOUT_US		1000000			//Diamo un secondo di tempo al buffer per essere pronto. Se HM01B0_ReceiveInit è stata chiamata, dovrebbe metterci circa 70ms
+#define BUFFER_READY_ERROR_TIMEOUT	-11
+
+
+#define BYTES_PER_HEADER			2
 
 
 #endif /* INC_HM01B0_H_ */
