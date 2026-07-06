@@ -92,6 +92,7 @@ int HM01B0_PrepareDMA(struct HM01B0_HandlerTypeDef* camera);
 int HM01B0_PrepareSPI(struct HM01B0_HandlerTypeDef* camera);
 int HM01B0_PrepareEXTI(struct HM01B0_HandlerTypeDef* camera);
 int HM01B0_Init(struct HM01B0_HandlerTypeDef* camera);
+volatile uint8_t* HM01B0_WhoIsFree();
 
 
 

@@ -20,6 +20,11 @@ volatile uint16_t pixel_out = 0; 		//Rappresenta l'indice del pixel tra trasmett
 volatile uint8_t toggle_rows = 0;	// 0 = indici pari, 1 = indici dispari
 
 
+volatile uint8_t* buffer_TX = 0;
+volatile uint8_t* buffer_RX = buffer_A;
+volatile uint8_t* buffer_READY = 0;
+
+
 const struct sensor_reg hm01b0_324x324[] = {
     {0x0103, 0x0},
     {0x0100,0x00},
@@ -671,4 +676,18 @@ int HM01B0_Init(struct HM01B0_HandlerTypeDef* camera){
 }
 
 
+volatile uint8_t* HM01B0_WhoIsFree(){
+
+	if( (buffer_A == buffer_TX) || (buffer_A == buffer_READY) ){
+
+		if( (buffer_B == buffer_TX) || (buffer_B == buffer_READY) ) {
+			return buffer_C;
+		}
+		else return buffer_B;
+
+
+	} else return buffer_A;
+
+
+}
 

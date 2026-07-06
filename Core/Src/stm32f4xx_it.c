@@ -82,6 +82,11 @@ extern volatile uint16_t pixel_out;
 
 extern volatile uint8_t toggle_rows;
 
+
+extern volatile uint8_t* buffer_TX;
+extern volatile uint8_t* buffer_RX;
+extern volatile uint8_t* buffer_READY;
+
 /* USER CODE END EV */
 
 /******************************************************************************/
@@ -328,10 +333,16 @@ void DMA2_Stream2_IRQHandler(void)
 
 			for( int x = start_pixel; x < CROP_END_X; x += 2 ){
 
-				buffer_A[pixel_out++] = double_buffer[RECEIVED_PIXELS_PER_ROW + x];		//Salviamo nel buffer di trasmissione il pixel della seconda riga del buffer di ricezione
+				buffer_RX[pixel_out++] = double_buffer[RECEIVED_PIXELS_PER_ROW + x];		//Salviamo nel buffer di trasmissione il pixel della seconda riga del buffer di ricezione
 			}
 
 			toggle_rows = ( toggle_rows == 0 ) ? 1 : 0;
+
+			if( pixel_out == RESOLUTION_TRANSMITTED ) {
+				buffer_READY = buffer_RX;	//Quando il frame 96x96 è stato completamente scritto, è pronto (READY) per essere trasmesso
+
+				buffer_RX = HM01B0_WhoIsFree();
+			}
 
 		} else pixel_out = 0;			//Dopo aver popolato tutto il buffer di trasmissione, azzeriamo l'indice relativo
 
