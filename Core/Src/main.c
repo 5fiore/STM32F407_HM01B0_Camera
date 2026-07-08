@@ -106,6 +106,7 @@ int main(void)
   MX_TIM2_Init();
   MX_SPI1_Init();
   MX_USART1_UART_Init();
+  MX_USART6_UART_Init();
   /* USER CODE BEGIN 2 */
   //per disattivare gli interrupt sulla Line1 durante la configurazione dei registri della camera, così che il
   //debug sia lineare e non debba entrare a ripetizioni nel relativo Handler
@@ -122,8 +123,8 @@ int main(void)
   type_def_camera.VSYNC_GPIO = GPIOE;
   type_def_camera.VSYNC_Pin = LL_GPIO_PIN_1;
   type_def_camera.TIMER = TIM2;
-  type_def_camera.DMA_TransmittingStream = LL_DMA_STREAM_7;
-  type_def_camera.UART = USART1;
+  type_def_camera.DMA_TransmittingStream = LL_DMA_STREAM_6;
+  type_def_camera.UART = USART6;
   type_def_camera.header = (uint16_t) 0xAA55;
 
   LL_TIM_EnableCounter(TIM2);
@@ -133,7 +134,7 @@ int main(void)
   int res_receive_init = HM01B0_ReceiveInit(&type_def_camera);
 
   int res_transmit_init = HM01B0_TransmitInit(&type_def_camera);
-
+  //LL_USART_Enable((&type_def_camera)->UART);
 
   uint32_t contenuto_CR1_SPI1 = SPI1->CR1;
 
@@ -146,7 +147,7 @@ int main(void)
   int res_lett_0103 = HM01B0_Read_Reg(&type_def_camera, 0x0103, &contenuto_0103);
 
 
-  HM01B0_EnableTestPatternMode(&type_def_camera);
+  //HM01B0_EnableTestPatternMode(&type_def_camera);
   uint8_t contenuto_0601; 	//REG_TEST_PATTERN_MODE
   int res_lett_0601 = HM01B0_Read_Reg(&type_def_camera, REG_TEST_PATTERN_MODE, &contenuto_0601);
 
@@ -176,6 +177,29 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+	/*
+	const char *test_str = "Test UART STM32F4\r\n";
+	const char *ptr = test_str;
+
+	// Iteriamo lungo la stringa fino al terminatore nullo
+	while (*ptr != '\0')
+	{
+		// Attendiamo che il Data Register (DR) sia vuoto
+		while (!LL_USART_IsActiveFlag_TXE((&type_def_camera)->UART)) {}
+
+		// Inseriamo il carattere nel DR (la trasmissione inizia fisicamente ora)
+		LL_USART_TransmitData8((&type_def_camera)->UART, *ptr);
+		ptr++;
+	}
+
+	// Attendiamo che l'ultimo bit dell'ultimo carattere sia fisicamente uscito dal pin TX
+	while (!LL_USART_IsActiveFlag_TC((&type_def_camera)->UART)) {}
+
+	// Pausa per non inondare il terminale Putty
+	HAL_Delay(1000);
+	*/
+
+
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */

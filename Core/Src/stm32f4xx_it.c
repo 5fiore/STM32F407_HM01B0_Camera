@@ -377,6 +377,26 @@ void DMA2_Stream2_IRQHandler(void)
 }
 
 /**
+  * @brief This function handles DMA2 stream6 global interrupt.
+  */
+void DMA2_Stream6_IRQHandler(void)
+{
+  /* USER CODE BEGIN DMA2_Stream6_IRQn 0 */
+	if(LL_DMA_IsActiveFlag_TC6(DMA2)){
+		LL_DMA_ClearFlag_TC6(DMA2);
+
+		buffer_TX = buffer_READY;
+
+		HM01B0_UpdateTransmittingDMA(&type_def_camera);
+	}
+
+  /* USER CODE END DMA2_Stream6_IRQn 0 */
+  /* USER CODE BEGIN DMA2_Stream6_IRQn 1 */
+
+  /* USER CODE END DMA2_Stream6_IRQn 1 */
+}
+
+/**
   * @brief This function handles DMA2 stream7 global interrupt.
   */
 void DMA2_Stream7_IRQHandler(void)

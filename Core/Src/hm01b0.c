@@ -708,11 +708,11 @@ int HM01B0_PrepareTransmittingDMA(struct HM01B0_HandlerTypeDef* camera){
 	}
 
 	//Puliamo i flag
-	LL_DMA_ClearFlag_HT7(camera->DMA);
-	LL_DMA_ClearFlag_TC7(camera->DMA);
-	LL_DMA_ClearFlag_TE7(camera->DMA);
-	LL_DMA_ClearFlag_DME7(camera->DMA);
-	LL_DMA_ClearFlag_FE7(camera->DMA);
+	LL_DMA_ClearFlag_HT6(camera->DMA);
+	LL_DMA_ClearFlag_TC6(camera->DMA);
+	LL_DMA_ClearFlag_TE6(camera->DMA);
+	LL_DMA_ClearFlag_DME6(camera->DMA);
+	LL_DMA_ClearFlag_FE6(camera->DMA);
 
 
 	//Configuriamo sorgente e destinazione del trasferimento
@@ -822,7 +822,7 @@ int HM01B0_TransmitInit(struct HM01B0_HandlerTypeDef* camera){
 int HM01B0_UpdateTransmittingDMA(struct HM01B0_HandlerTypeDef* camera){
 
 	//Puliamo il flag TC
-	LL_DMA_ClearFlag_TC7(camera->DMA);
+	LL_DMA_ClearFlag_TC6(camera->DMA);
 
 
 	//Configuriamo sorgente e destinazione del trasferimento

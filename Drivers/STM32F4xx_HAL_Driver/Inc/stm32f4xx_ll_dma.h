@@ -1528,7 +1528,7 @@ __STATIC_INLINE void LL_DMA_SetM2MSrcAddress(DMA_TypeDef* DMAx, uint32_t Stream,
 
 /**
   * @brief  Set the Memory to Memory Destination address.
-  * @rmtoll M0AR        M0A         LL_DMA_SetPeriphAddress
+  * @rmtoll M0AR        M0A         LL_DMA_SetM2MDstAddress
   * @note   Interface used for direction LL_DMA_DIRECTION_MEMORY_TO_MEMORY only.
   * @note   This API must not be called when the DMA channel is enabled.
   * @param  DMAx DMAx Instance
