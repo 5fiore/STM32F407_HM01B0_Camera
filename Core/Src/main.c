@@ -105,7 +105,6 @@ int main(void)
   MX_I2C1_Init();
   MX_TIM2_Init();
   MX_SPI1_Init();
-  MX_USART1_UART_Init();
   MX_USART6_UART_Init();
   /* USER CODE BEGIN 2 */
   //per disattivare gli interrupt sulla Line1 durante la configurazione dei registri della camera, così che il
@@ -177,29 +176,6 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-	/*
-	const char *test_str = "Test UART STM32F4\r\n";
-	const char *ptr = test_str;
-
-	// Iteriamo lungo la stringa fino al terminatore nullo
-	while (*ptr != '\0')
-	{
-		// Attendiamo che il Data Register (DR) sia vuoto
-		while (!LL_USART_IsActiveFlag_TXE((&type_def_camera)->UART)) {}
-
-		// Inseriamo il carattere nel DR (la trasmissione inizia fisicamente ora)
-		LL_USART_TransmitData8((&type_def_camera)->UART, *ptr);
-		ptr++;
-	}
-
-	// Attendiamo che l'ultimo bit dell'ultimo carattere sia fisicamente uscito dal pin TX
-	while (!LL_USART_IsActiveFlag_TC((&type_def_camera)->UART)) {}
-
-	// Pausa per non inondare il terminale Putty
-	HAL_Delay(1000);
-	*/
-
-
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */

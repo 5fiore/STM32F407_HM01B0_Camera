@@ -73,10 +73,6 @@ void MX_SPI1_Init(void)
 
   LL_DMA_DisableFifoMode(DMA2, LL_DMA_STREAM_2);
 
-  /* SPI1 interrupt Init */
-  NVIC_SetPriority(SPI1_IRQn, NVIC_EncodePriority(NVIC_GetPriorityGrouping(),0, 0));
-  NVIC_EnableIRQ(SPI1_IRQn);
-
   /* USER CODE BEGIN SPI1_Init 1 */
 
   /* USER CODE END SPI1_Init 1 */

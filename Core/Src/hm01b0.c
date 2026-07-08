@@ -517,7 +517,7 @@ int HM01B0_EnableTestPatternMode(struct HM01B0_HandlerTypeDef* camera){
 
 
 
-int HM01B0_PrepareReceivingDMA(struct HM01B0_HandlerTypeDef* camera){
+int HM01B0_SetupReceivingDMA(struct HM01B0_HandlerTypeDef* camera){
 
 
 	//Disabilitiamo lo Stream
@@ -549,7 +549,7 @@ int HM01B0_PrepareReceivingDMA(struct HM01B0_HandlerTypeDef* camera){
 
 	//Attiviamo gli interrupt desiderati
 
-	LL_DMA_EnableIT_HT(camera->DMA, camera->DMA_ReceivingStream);
+	//LL_DMA_EnableIT_HT(camera->DMA, camera->DMA_ReceivingStream);
 	LL_DMA_EnableIT_TC(camera->DMA, camera->DMA_ReceivingStream);
 	//LL_DMA_EnableIT_TE(camera->DMA, camera->DMA_ReceivingStream);
 	//LL_DMA_EnableIT_DME(camera->DMA, camera->DMA_ReceivingStream);
@@ -561,7 +561,7 @@ int HM01B0_PrepareReceivingDMA(struct HM01B0_HandlerTypeDef* camera){
 
 
 
-int HM01B0_PrepareSPI(struct HM01B0_HandlerTypeDef* camera){
+int HM01B0_SetupSPI(struct HM01B0_HandlerTypeDef* camera){
 
 	uint32_t dummy_read;
 
@@ -613,10 +613,12 @@ int HM01B0_PrepareSPI(struct HM01B0_HandlerTypeDef* camera){
 }
 
 
-int HM01B0_PrepareEXTI(struct HM01B0_HandlerTypeDef* camera){
+int HM01B0_SetupEXTI(struct HM01B0_HandlerTypeDef* camera){
 
+	//Disabilita l'interrupt della linea EXTI
 	LL_EXTI_DisableIT_0_31(camera->VSYNC_Pin);
 
+	//Pulisci il flag pendente nell'EXTI
 	LL_EXTI_ClearFlag_0_31(camera->VSYNC_Pin);
 
 	counter_received_rows = 0;
@@ -630,13 +632,13 @@ int HM01B0_ReceiveInit(struct HM01B0_HandlerTypeDef* camera){
 
 	int err = 0;
 
-	err = HM01B0_PrepareReceivingDMA(camera);
+	err = HM01B0_SetupReceivingDMA(camera);
 	if( err != 0 ) return err;
 
-	err = HM01B0_PrepareSPI(camera);
+	err = HM01B0_SetupSPI(camera);
 	if( err != 0 ) return err;
 
-	err = HM01B0_PrepareEXTI(camera);
+	err = HM01B0_SetupEXTI(camera);
 	if( err != 0 ) return err;
 
 	err = HM01B0_EnableCam(camera);
@@ -694,7 +696,7 @@ volatile uint8_t* HM01B0_WhoIsFree(){
 
 
 
-int HM01B0_PrepareTransmittingDMA(struct HM01B0_HandlerTypeDef* camera){
+int HM01B0_SetupTransmittingDMA(struct HM01B0_HandlerTypeDef* camera){
 
 
 	//Disabilitiamo lo Stream
@@ -738,7 +740,7 @@ int HM01B0_PrepareTransmittingDMA(struct HM01B0_HandlerTypeDef* camera){
 
 
 
-int HM01B0_PrepareUART(struct HM01B0_HandlerTypeDef* camera){
+int HM01B0_SetupUART(struct HM01B0_HandlerTypeDef* camera){
 
 	//Prima di resettare la UART, verifichiamo che la precedente trasmissione sia conclusa, monitorando il flag TC (Transfer Complete)
 	uint32_t start_time_us = camera->TIMER->CNT;
@@ -798,11 +800,11 @@ int HM01B0_TransmitInit(struct HM01B0_HandlerTypeDef* camera){
 	}
 
 
-	err = HM01B0_PrepareUART(camera);
+	err = HM01B0_SetupUART(camera);
 	if( err != 0 ) return err;
 
 
-	err = HM01B0_PrepareTransmittingDMA(camera);
+	err = HM01B0_SetupTransmittingDMA(camera);
 	if( err != 0 ) return err;
 
 

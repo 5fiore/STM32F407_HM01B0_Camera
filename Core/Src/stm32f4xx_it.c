@@ -45,8 +45,8 @@
 volatile uint32_t tick_VSYNC[] = {0, 0};
 volatile uint32_t tick_HREF[] = {0, 0};
 volatile uint32_t current_time_us = 0;
-volatile uint32_t counter_rows_per_frame = 0;
-volatile uint32_t freezed_counter_rows_per_frame = 0;
+volatile uint32_t counter_rows_per_frame_with_EXTI = 0;
+volatile uint32_t freezed_counter_rows_per_frame_with_EXTI = 0;
 
 volatile uint16_t spi_vector[64];
 volatile int index_spi = 0;
@@ -251,8 +251,8 @@ void EXTI1_IRQHandler(void)
 		tick_VSYNC[1] = current_time_us;
 
 
-		freezed_counter_rows_per_frame = counter_rows_per_frame;
-		counter_rows_per_frame = 0;
+		freezed_counter_rows_per_frame_with_EXTI = counter_rows_per_frame_with_EXTI;
+		counter_rows_per_frame_with_EXTI = 0;
 
 
 		counter_received_rows = 0;
@@ -292,7 +292,7 @@ void EXTI2_IRQHandler(void)
 
     	tick_HREF[1] = current_time_us;
 
-    	counter_rows_per_frame++;
+    	counter_rows_per_frame_with_EXTI++;
     }
     /* USER CODE END LL_EXTI_LINE_2 */
   }
@@ -302,41 +302,12 @@ void EXTI2_IRQHandler(void)
 }
 
 /**
-  * @brief This function handles SPI1 global interrupt.
-  */
-void SPI1_IRQHandler(void)
-{
-  /* USER CODE BEGIN SPI1_IRQn 0 */
-	spi_vector[index_spi] = SPI1->DR;
-	index_spi++;
-
-	if(index_spi >= 63) index_spi = 0;
-  /* USER CODE END SPI1_IRQn 0 */
-  /* USER CODE BEGIN SPI1_IRQn 1 */
-
-  /* USER CODE END SPI1_IRQn 1 */
-}
-
-/**
-  * @brief This function handles USART1 global interrupt.
-  */
-void USART1_IRQHandler(void)
-{
-  /* USER CODE BEGIN USART1_IRQn 0 */
-
-  /* USER CODE END USART1_IRQn 0 */
-  /* USER CODE BEGIN USART1_IRQn 1 */
-
-  /* USER CODE END USART1_IRQn 1 */
-}
-
-/**
   * @brief This function handles DMA2 stream2 global interrupt.
   */
 void DMA2_Stream2_IRQHandler(void)
 {
   /* USER CODE BEGIN DMA2_Stream2_IRQn 0 */
-	counter_received_rows++;
+	counter_received_rows += 2;		//Entriamo nell'Handler ogni volta che si alza TC, ossia ogni due righe.
 
 	if(LL_DMA_IsActiveFlag_TC2(DMA2)){
 		LL_DMA_ClearFlag_TC2(DMA2);
@@ -363,8 +334,6 @@ void DMA2_Stream2_IRQHandler(void)
 
 
 
-	} else if(LL_DMA_IsActiveFlag_HT2(DMA2)){
-		LL_DMA_ClearFlag_HT2(DMA2);
 	}
 
 
@@ -394,26 +363,6 @@ void DMA2_Stream6_IRQHandler(void)
   /* USER CODE BEGIN DMA2_Stream6_IRQn 1 */
 
   /* USER CODE END DMA2_Stream6_IRQn 1 */
-}
-
-/**
-  * @brief This function handles DMA2 stream7 global interrupt.
-  */
-void DMA2_Stream7_IRQHandler(void)
-{
-  /* USER CODE BEGIN DMA2_Stream7_IRQn 0 */
-	if(LL_DMA_IsActiveFlag_TC7(DMA2)){
-		LL_DMA_ClearFlag_TC7(DMA2);
-
-		buffer_TX = buffer_READY;
-
-		HM01B0_UpdateTransmittingDMA(&type_def_camera);
-	}
-
-  /* USER CODE END DMA2_Stream7_IRQn 0 */
-  /* USER CODE BEGIN DMA2_Stream7_IRQn 1 */
-
-  /* USER CODE END DMA2_Stream7_IRQn 1 */
 }
 
 /* USER CODE BEGIN 1 */
