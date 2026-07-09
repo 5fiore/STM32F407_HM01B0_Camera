@@ -826,20 +826,13 @@ int HM01B0_UpdateTransmittingDMA(struct HM01B0_HandlerTypeDef* camera){
 	//Puliamo il flag TC
 	LL_DMA_ClearFlag_TC6(camera->DMA);
 
-
-	//Configuriamo sorgente e destinazione del trasferimento
+	//Aggiorniamo la sorgente del trasferimento
 	LL_DMA_SetMemoryAddress(camera->DMA, camera->DMA_TransmittingStream, (uint32_t) buffer_TX);
-	LL_DMA_SetPeriphAddress(camera->DMA, camera->DMA_TransmittingStream, (uint32_t) &(camera->UART->DR));
 
-	//Scriviamo il numero di dati da trasferire nel registro NDTR
+	//Ricarichiamo il registro NDTR con il numero di dati da trasferire.
 	LL_DMA_SetDataLength(camera->DMA, camera->DMA_TransmittingStream, (uint32_t) (RESOLUTION_TRANSMITTED + BYTES_PER_HEADER));
 
-
-
-	//Attiviamo l'interrupt di TC
-	LL_DMA_EnableIT_TC(camera->DMA, camera->DMA_TransmittingStream);
-
-
+	//Riattiviamo lo Stream
 	LL_DMA_EnableStream(camera->DMA, camera->DMA_TransmittingStream);
 
 	return 0;
