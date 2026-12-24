@@ -91,14 +91,15 @@ int HM01B0_SetBit(struct HM01B0_HandlerTypeDef* camera, uint16_t reg, int bit_nu
 int HM01B0_ResetBit(struct HM01B0_HandlerTypeDef* camera, uint16_t reg, int bit_number);
 int HM01B0_EnableCam(struct HM01B0_HandlerTypeDef* camera);
 int HM01B0_EnableTestPatternMode(struct HM01B0_HandlerTypeDef* camera);
-int HM01B0_PrepareReceivingDMA(struct HM01B0_HandlerTypeDef* camera);
-int HM01B0_PrepareSPI(struct HM01B0_HandlerTypeDef* camera);
-int HM01B0_PrepareEXTI(struct HM01B0_HandlerTypeDef* camera);
+int HM01B0_SetupReceivingDMA(struct HM01B0_HandlerTypeDef* camera);
+int HM01B0_SetupSPI(struct HM01B0_HandlerTypeDef* camera);
+int HM01B0_SetupEXTI(struct HM01B0_HandlerTypeDef* camera);
 int HM01B0_ReceiveInit(struct HM01B0_HandlerTypeDef* camera);
 volatile uint8_t* HM01B0_WhoIsFree();
-int HM01B0_PrepareTransmittingDMA(struct HM01B0_HandlerTypeDef* camera);
+int HM01B0_SetupTransmittingDMA(struct HM01B0_HandlerTypeDef* camera);
 int HM01B0_TransmitInit(struct HM01B0_HandlerTypeDef* camera);
 int HM01B0_UpdateTransmittingDMA(struct HM01B0_HandlerTypeDef* camera);
+int HM01B0_SetupUART(struct HM01B0_HandlerTypeDef* camera);
 
 
 
