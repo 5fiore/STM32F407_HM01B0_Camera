@@ -1,16 +1,28 @@
-# Ignora le cartelle di compilazione
+# Output di compilazione STM32CubeIDE
 Debug/
 Release/
-
-# Ignora i binari compilati
+*.o
+*.d
+*.su
+*.cyclo
 *.elf
 *.bin
 *.hex
 *.map
-*.o
-*.d
-*.launch
+*.list
 
-
-# Ignora i file temporanei dell'IDE
+# File locali/temporanei IDE e sistema operativo
 .metadata/
+*.bak
+*.tmp
+.DS_Store
+Thumbs.db
+
+# Python (per host/)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Configurazione locale di debug
+*.launch
